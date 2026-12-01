@@ -25,6 +25,8 @@ namespace FoodIsekaiZ.Gameplay
         public bool HasFood(FoodType food) => inventory.Contains(food);
         public void SetFoodCapacity(int capacity) => foodCapacity = Mathf.Clamp(capacity, 1, 3);
         public int CarriedMoney => carriedMoney;
+        // Whether the latest successful food pickup dropped a dish from a full plate to make room (a swap).
+        public bool LastPickupReplacedFood { get; private set; }
         // Gets the maximum money this player can carry before visiting the bank.
         public int MaximumCarriedMoney => moneyCarryLimit;
 
@@ -47,11 +49,13 @@ namespace FoodIsekaiZ.Gameplay
         // A normal plate replaces its food; perk plates accumulate distinct menus until full.
         public bool TryPickFood(FoodType food)
         {
+            bool plateWasFull = inventory.Foods.Count >= foodCapacity;
             if (carriedMoney > 0 || !inventory.TryPick(food, foodCapacity))
             {
                 return false;
             }
 
+            LastPickupReplacedFood = plateWasFull;
             heldFood = inventory.First;
             return true;
         }

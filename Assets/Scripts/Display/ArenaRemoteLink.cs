@@ -1,4 +1,5 @@
 using Fortal.Arena;
+using FoodIsekaiZ.Audio;
 using FoodIsekaiZ.Localization;
 using FoodIsekaiZ.Players;
 using TMPro;
@@ -15,6 +16,7 @@ namespace FoodIsekaiZ.Display
     // H or L on the keyboard opens and closes the board too, without the launcher.
     // It adds itself every time a scene loads (a new round reloads the scene), so no scene set-up
     // can be left out of a build.
+    // It also hands the board the scene's GameSoundPlayer and plays the language switch cue whenever the language changes.
     // Console lines start with [ArenaRemoteLink].
     public sealed class ArenaRemoteLink : MonoBehaviour
     {
@@ -26,6 +28,7 @@ namespace FoodIsekaiZ.Display
 
         private WallHowToPlay board;
         private PlayerReadySelection readySelection;
+        private GameSoundPlayer soundPlayer;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -77,10 +80,12 @@ namespace FoodIsekaiZ.Display
         private void Connect(RectTransform wall)
         {
             readySelection = FindFirstObjectByType<PlayerReadySelection>(FindObjectsInactive.Include);
+            soundPlayer = FindFirstObjectByType<GameSoundPlayer>(FindObjectsInactive.Include);
+            GameLanguage.Changed += PlayLanguageSwitch;
 
             var boardObject = new GameObject("HOW TO PLAY Board", typeof(RectTransform));
             board = boardObject.AddComponent<WallHowToPlay>();
-            board.Initialise(wall, FindFont(EnglishFontName), FindFont(ThaiFontName));
+            board.Initialise(wall, FindFont(EnglishFontName), FindFont(ThaiFontName), soundPlayer);
 
             FortalArenaRemote.IsTutorialOpen = () => board != null && board.IsOpen;
             FortalArenaRemote.CanOpenTutorial = CanOpen;
@@ -92,6 +97,8 @@ namespace FoodIsekaiZ.Display
             FortalArenaRemote.ShowTutorialPage = page => { if (board != null) board.GoToPage(page); };
             Debug.Log("[ArenaRemoteLink] The launcher can open the tutorial during the ready phase", this);
         }
+
+        private void PlayLanguageSwitch(GameLanguageId language) => soundPlayer?.TryPlay(GameSoundCue.LanguageSwitch);
 
         // Only while the players pick their numbers: from the end of the intro until the game starts.
         // It never opens by itself.
@@ -126,6 +133,7 @@ namespace FoodIsekaiZ.Display
 
         private void OnDestroy()
         {
+            GameLanguage.Changed -= PlayLanguageSwitch;
             if (current != this) return;
 
             current = null;

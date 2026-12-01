@@ -26830,6 +26830,26 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 6e5bdc9936eb46f698d2bfbd3a13f795, type: 3}
   - {fileID: 8300000, guid: 480f5082e5be4c82bba54e10c6c7511d, type: 3}
   - {fileID: 8300000, guid: 1afdc18eac8645c1ba0afb8f5739770b, type: 3}
+  - {fileID: 8300000, guid: e694876629c8439bac86f451514a46ba, type: 3}
+  - {fileID: 8300000, guid: 302a48b414aa4059a0553224ce482311, type: 3}
+  - {fileID: 8300000, guid: 0532eef5f01947e4a313a05ae574d1dd, type: 3}
+  - {fileID: 8300000, guid: 61eccb833a764bc69c406337795f46e4, type: 3}
+  - {fileID: 8300000, guid: 0fdb344e5b854769b365b2074345f81e, type: 3}
+  - {fileID: 8300000, guid: fd1b2815d2614279974d60702015dfaf, type: 3}
+  - {fileID: 8300000, guid: c877141418d548feb6fb2b0d02f25280, type: 3}
+  - {fileID: 8300000, guid: c5db964818224df0a6737175bb9aae59, type: 3}
+  - {fileID: 8300000, guid: 348b124f2df14c09b81398f6a1c73760, type: 3}
+  - {fileID: 8300000, guid: b99b68350c334231b7ace290faf1fa73, type: 3}
+  - {fileID: 8300000, guid: 062895f076ee41eb9bfd73ff3d084424, type: 3}
+  - {fileID: 8300000, guid: bdd179c87351487f8a6b9ff9ba486bd5, type: 3}
+  - {fileID: 8300000, guid: d244a71361ae48809e2944433f70be48, type: 3}
+  - {fileID: 8300000, guid: c5774de6c720414ea9f2b10f4c5bf070, type: 3}
+  - {fileID: 8300000, guid: 72d38ccfd3bb4f428c7585af4b8035e1, type: 3}
+  - {fileID: 8300000, guid: 67874ec8f95f41378dd6252c3f20bfd9, type: 3}
+  - {fileID: 8300000, guid: 7c91e090626d4ef89d96132d6aeedd5c, type: 3}
+  - {fileID: 8300000, guid: 0438526a8bd64fe68186fd954cb37ce9, type: 3}
+  - {fileID: 8300000, guid: c0d090b5b6bb4705bf9acc7f08c3be3c, type: 3}
+  - {fileID: 8300000, guid: ffed06c6a5ff40ba9fd377f01db78793, type: 3}
   cooldowns:
   - 0.12
   - 0.16
@@ -26871,6 +26891,26 @@ MonoBehaviour:
   - 0.12
   - 0.3
   - 0.3
+  - 2
+  - 0.5
+  - 0.3
+  - 1
+  - 1
+  - 0.08
+  - 0.09
+  - 0.5
+  - 1
+  - 0.3
+  - 0.3
+  - 0.14
+  - 0.2
+  - 0.3
+  - 0.3
+  - 0.15
+  - 0.3
+  - 0.35
+  - 0.3
+  - 0.12
   masterVolume: 1
   foodPickupGainDb: -3
   foodServedGainDb: -3
@@ -26889,6 +26929,12 @@ MonoBehaviour:
   successPopGainDb: 4
   playerFeedbackGainDb: 3
   curtainGainDb: -12
+  alertGainDb: 1
+  softAlertGainDb: 4
+  actionFeedbackGainDb: -3
+  softFeedbackGainDb: 3
+  interfaceAmbienceGainDb: -2
+  customerAmbienceGainDb: 1
   stopFadeSeconds: 0.25
 --- !u!114 &2026098025
 MonoBehaviour:

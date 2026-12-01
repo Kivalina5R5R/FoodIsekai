@@ -73,6 +73,8 @@ namespace FoodIsekaiZ.Display
         private float coverStartedAt;
         private Graphic bannerGraphic;
         private float revealStartedAt = -1f;
+        // Found in the open scene on first use, because the page lives in a prefab rather than beside the scene's sound player.
+        private GameSoundPlayer soundPlayer;
         private bool UsesPhaseArtwork => mealArtwork != null;
         public bool IsCovered => visible && Mathf.Approximately(offset, 0f);
         // Includes the cover, title hold, and reveal until the page is fully hidden.
@@ -137,6 +139,7 @@ namespace FoodIsekaiZ.Display
             }
             if (heading != null) heading.text = title;
             SetPageDetailsVisible(true);
+            PlayPageSound(GameSoundCue.MenuPageIn);
             if (!visible)
             {
                 offset = -1f;
@@ -147,6 +150,12 @@ namespace FoodIsekaiZ.Display
             MoveHeadingWithPage();
             yield return Slide(0f, coverSeconds);
             coveredAt = Time.unscaledTime;
+        }
+
+        private void PlayPageSound(GameSoundCue cue)
+        {
+            if (soundPlayer == null) soundPlayer = FindFirstObjectByType<GameSoundPlayer>(FindObjectsInactive.Include);
+            soundPlayer?.TryPlay(cue);
         }
 
         private string ResolveTitle(string title)
@@ -192,6 +201,7 @@ namespace FoodIsekaiZ.Display
             // including a floor slide that already ran behind it.
             while (Time.unscaledTime < coveredAt + titleHoldSeconds) yield return null;
             revealStartedAt = Time.unscaledTime;
+            PlayPageSound(GameSoundCue.MenuPageOut);
             yield return Slide(1f, revealSeconds);
             Hide();
         }

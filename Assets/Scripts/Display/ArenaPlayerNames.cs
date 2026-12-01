@@ -97,7 +97,9 @@ namespace FoodIsekaiZ.Display
             ShowNames();
         }
 
-        // Slot 0 is Player 1; a number nobody has picked yet sits empty (0).
+        // Slot 0 is Player 1. Only tags on the floor right now and on the launcher's list are seated:
+        // a number nobody has picked, a tag that walked off and a slot whose name was taken off all sit
+        // empty (0), so a stale seat never blocks the launcher's START.
         private void ReportSeats()
         {
             int[] now = new int[UWBPlayerSpawner.MaximumPlayers];
@@ -105,6 +107,7 @@ namespace FoodIsekaiZ.Display
             foreach (UWBPlayerController player in spawner.SpawnedPlayers)
             {
                 if (player == null || player.PlayerId < 1 || player.PlayerId > now.Length) continue;
+                if (!player.IsAvailableForSelection || !spawner.IsListedPlayer(player)) continue;
                 now[player.PlayerId - 1] = player.TagId;
                 used = Mathf.Max(used, player.PlayerId);
             }

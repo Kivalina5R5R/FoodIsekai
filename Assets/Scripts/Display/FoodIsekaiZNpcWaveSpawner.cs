@@ -129,6 +129,10 @@ namespace FoodIsekaiZ.Display
 
         public event System.Action OrderPanelShown;
         public event System.Action EmojiShown;
+        // Raised when a customer NPC appears at the entrance and starts walking in.
+        public event System.Action NpcEntered;
+        // Raised when a customer NPC turns to walk out of the tavern.
+        public event System.Action NpcLeaving;
 
         [Header("NPC Emoji")]
         [Tooltip("Seconds after the food menu appears before the NPC emoji becomes visible.")]
@@ -547,6 +551,7 @@ namespace FoodIsekaiZ.Display
                 customerSlot != null ? customerSlot.SlotId : $"C{slotIndex + 1}", prefabName, customerSlot);
             IncreaseNpcPrefabPower(prefab);
             SortNpcLayerChildren(movementLayer);
+            NpcEntered?.Invoke();
             return true;
         }
 
@@ -654,6 +659,7 @@ namespace FoodIsekaiZ.Display
             }
 
             MoveNpcToExitLayer(slotIndex);
+            NpcLeaving?.Invoke();
         }
 
         private bool AnimateNpcExitTurn(int slotIndex, RectTransform npcRect)

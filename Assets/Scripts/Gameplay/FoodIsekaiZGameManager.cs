@@ -306,6 +306,8 @@ namespace FoodIsekaiZ.Gameplay
         public event Action<int> TeamScoreChanged;
         // Raised only after a station has successfully placed food in the player's hands.
         public event Action<FoodIsekaiZPlayerState, ArenaSlot2D> FoodPickedUp;
+        // Raised when a player carrying coins reaches a food station and cannot pick up its food.
+        public event Action<FoodIsekaiZPlayerState, ArenaSlot2D> FoodPickupBlockedByMoney;
         // Raised as soon as the requested food is accepted and the customer starts eating.
         public event Action<FoodIsekaiZPlayerState, ArenaSlot2D> FoodServed;
         public event Action<FoodIsekaiZPlayerState, ArenaSlot2D> WrongFoodDiscarded;
@@ -669,6 +671,7 @@ namespace FoodIsekaiZ.Gameplay
                     player.SetFoodCapacity(perks.FoodCapacity);
                     if (!player.TryPickFood(slot.StationFood))
                     {
+                        if (player.CarriedMoney > 0) FoodPickupBlockedByMoney?.Invoke(player, slot);
                         return false;
                     }
 

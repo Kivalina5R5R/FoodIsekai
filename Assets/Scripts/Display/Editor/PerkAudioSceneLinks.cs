@@ -8,6 +8,7 @@ using UnityEngine;
 namespace FoodIsekaiZ.Display.Editor
 {
     // Upgrades missing perk audio references in open scenes without saving unrelated edits.
+    // Every cue from PerkReveal on loads Assets/Audio/SFX/<cue>.wav; newly added cues also get their default cooldown.
     [InitializeOnLoad]
     internal static class PerkAudioSceneLinks
     {
@@ -39,7 +40,7 @@ namespace FoodIsekaiZ.Display.Editor
                 {
                     if (i >= previousCount || clips.GetArrayElementAtIndex(i).objectReferenceValue == null)
                         clips.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Audio/SFX/{(GameSoundCue)i}.wav");
-                    if (i >= previousCooldowns) cooldowns.GetArrayElementAtIndex(i).floatValue = .14f;
+                    if (i >= previousCooldowns) cooldowns.GetArrayElementAtIndex(i).floatValue = GetDefaultCooldown((GameSoundCue)i);
                 }
                 bool repaired = serialized.ApplyModifiedProperties();
                 foreach (PerkShopPresentation shop in Resources.FindObjectsOfTypeAll<PerkShopPresentation>())
@@ -67,5 +68,35 @@ namespace FoodIsekaiZ.Display.Editor
             }
         }
 
+        // Seconds before the same cue may play again. Repeating or per-frame events get longer gaps;
+        // the result row gap stays below the 0.14-second row interval so every row is heard.
+        private static float GetDefaultCooldown(GameSoundCue cue)
+        {
+            switch (cue)
+            {
+                case GameSoundCue.WalletFull: return 2f;
+                case GameSoundCue.PickupBlocked: return .5f;
+                case GameSoundCue.CustomerHurry: return .3f;
+                case GameSoundCue.LastCall:
+                case GameSoundCue.MealTimeUp:
+                case GameSoundCue.ResultMvp:
+                    return 1f;
+                case GameSoundCue.ResultRow: return .08f;
+                case GameSoundCue.ResultCount: return .09f;
+                case GameSoundCue.ResultCoinBonus: return .5f;
+                case GameSoundCue.MenuPageIn:
+                case GameSoundCue.MenuPageOut:
+                case GameSoundCue.AutoDeposit:
+                case GameSoundCue.HowToOpen:
+                case GameSoundCue.HowToClose:
+                case GameSoundCue.CustomerLeave:
+                    return .3f;
+                case GameSoundCue.OrderComplete: return .2f;
+                case GameSoundCue.HowToPage: return .15f;
+                case GameSoundCue.CustomerEnter: return .35f;
+                case GameSoundCue.LanguageSwitch: return .12f;
+                default: return .14f;
+            }
+        }
     }
 }

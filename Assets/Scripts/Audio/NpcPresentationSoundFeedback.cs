@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace FoodIsekaiZ.Audio
 {
-    // Audio follows order entrances and success particles and the first NPC emoji popup.
+    // Audio follows customers walking in and out, order entrances, success particles and the first NPC emoji popup.
     public sealed class NpcPresentationSoundFeedback : MonoBehaviour
     {
         [SerializeField] private FoodIsekaiZNpcWaveSpawner npcSpawner;
@@ -20,6 +20,8 @@ namespace FoodIsekaiZ.Audio
             if (npcSpawner == null || soundPlayer == null) return;
             npcSpawner.OrderPanelShown += OrderShown;
             npcSpawner.EmojiShown += EmojiShown;
+            npcSpawner.NpcEntered += NpcEntered;
+            npcSpawner.NpcLeaving += NpcLeaving;
             if (orderPanels != null)
                 foreach (CustomerPanelPresentation panel in orderPanels)
                     if (panel != null) panel.SuccessParticlesPlayed += SuccessParticlesPlayed;
@@ -32,6 +34,8 @@ namespace FoodIsekaiZ.Audio
             if (npcSpawner == null) return;
             npcSpawner.OrderPanelShown -= OrderShown;
             npcSpawner.EmojiShown -= EmojiShown;
+            npcSpawner.NpcEntered -= NpcEntered;
+            npcSpawner.NpcLeaving -= NpcLeaving;
             if (orderPanels != null)
                 foreach (CustomerPanelPresentation panel in orderPanels)
                     if (panel != null) panel.SuccessParticlesPlayed -= SuccessParticlesPlayed;
@@ -39,6 +43,8 @@ namespace FoodIsekaiZ.Audio
 
         private void OrderShown() => soundPlayer.TryPlay(GameSoundCue.OrderArrived);
         private void SuccessParticlesPlayed() => soundPlayer.TryPlay(GameSoundCue.SuccessPop);
+        private void NpcEntered() => soundPlayer.TryPlay(GameSoundCue.CustomerEnter);
+        private void NpcLeaving() => soundPlayer.TryPlay(GameSoundCue.CustomerLeave);
 
         private void EmojiShown()
         {

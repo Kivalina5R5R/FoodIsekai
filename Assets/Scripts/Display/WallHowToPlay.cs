@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using FoodIsekaiZ.Audio;
 using FoodIsekaiZ.Localization;
 using TMPro;
 using UnityEngine;
@@ -100,6 +101,7 @@ namespace FoodIsekaiZ.Display
         private const float BobSpeed = 2.2f;
 
         private RectTransform wall;
+        private GameSoundPlayer soundPlayer;
         private TMP_FontAsset englishFont;
         private TMP_FontAsset thaiFont;
         private Sprite[] pictures;
@@ -155,9 +157,11 @@ namespace FoodIsekaiZ.Display
         }
 
         // Builds the board (hidden) on the wall canvas. The fonts may be null; TMP's default is used then.
-        public void Initialise(RectTransform wallCanvas, TMP_FontAsset english, TMP_FontAsset thai)
+        // The sound player may be null too; the board then opens, turns and closes silently.
+        public void Initialise(RectTransform wallCanvas, TMP_FontAsset english, TMP_FontAsset thai, GameSoundPlayer sounds)
         {
             wall = wallCanvas;
+            soundPlayer = sounds;
             englishFont = english;
             thaiFont = thai;
             LoadPictures();
@@ -180,6 +184,7 @@ namespace FoodIsekaiZ.Display
             heldByLauncher = false;
             ShowPage(current);
             Play(PopUp());
+            soundPlayer?.TryPlay(GameSoundCue.HowToOpen);
             Debug.Log("[WallHowToPlay] Opened", this);
         }
 
@@ -189,6 +194,7 @@ namespace FoodIsekaiZ.Display
             open = false;
             poppingUp = false;
             Play(DropAway());
+            soundPlayer?.TryPlay(GameSoundCue.HowToClose);
             Debug.Log("[WallHowToPlay] Closed", this);
         }
 
@@ -328,6 +334,7 @@ namespace FoodIsekaiZ.Display
         // The page fades out with its picture shrinking, then the next one comes in.
         private IEnumerator TurnTo(int page)
         {
+            soundPlayer?.TryPlay(GameSoundCue.HowToPage);
             float from = pageGroup.alpha;
             for (float t = 0f; t < PageOutSeconds; t += Time.unscaledDeltaTime)
             {

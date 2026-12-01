@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using FoodIsekaiZ.Audio;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,6 +10,8 @@ namespace FoodIsekaiZ.Display
     // Finally each player row
     // fades in from slightly below while its own score counts up. The MVP badge arrives with the first row.
     // Rows return to their authored positions and full opacity when the panel is disabled.
+    // Sound follows the same timeline: a tick while numbers count, the coin bonus as it starts counting,
+    // the MVP fanfare with the badge row and a pop for each later row, stepping up a major scale.
     [AddComponentMenu("Food Isekai Z/Display/Result Reveal Sequence")]
     public sealed class ResultRevealSequence : MonoBehaviour
     {
@@ -44,6 +47,12 @@ namespace FoodIsekaiZ.Display
         private Vector2 badgeOrigin;
         private Graphic[][] rowGraphics = new Graphic[0][];
         private Graphic[] badgeGraphics = new Graphic[0];
+        // G-A-B-C-D-E over the row pop's G bell, the same steps as the Ready number cards.
+        private static readonly float[] RowPitches = { 1f, 1.122f, 1.26f, 1.335f, 1.498f, 1.682f };
+        // Found in the open scene on first play, because the panel lives in a prefab rather than beside the scene's sound player.
+        private GameSoundPlayer soundPlayer;
+        // Timeline time of the previous update, so each sound plays once as its moment is crossed.
+        private float previousTime = float.NegativeInfinity;
 
         // Starts the sequence; the counting begins once this panel is active, so it can be called behind the cover.
         public void Play(int service, int bonus, int total, IReadOnlyList<int> scoresByRow,
@@ -51,6 +60,8 @@ namespace FoodIsekaiZ.Display
         {
             SetScoreTargets(service, bonus, total, scoresByRow, penalty, teamBonus);
             elapsed = 0f;
+            previousTime = float.NegativeInfinity;
+            if (soundPlayer == null) soundPlayer = FindFirstObjectByType<GameSoundPlayer>(FindObjectsInactive.Include);
             playing = true;
             if (isActiveAndEnabled) Apply();
         }
@@ -104,15 +115,24 @@ namespace FoodIsekaiZ.Display
             float totalStart = bonusStart + bonusSeconds + stepPause;
             float rowsStart = totalStart + totalSeconds + stepPause;
 
+            bool counted = false;
+            if (bonusScore > 0 && Crossed(bonusStart, time)) PlaySound(GameSoundCue.ResultCoinBonus);
             if (serviceText != null)
             {
+                string previousService = serviceText.text;
                 serviceText.text = ResultScoreText.Format(
                     Count(serviceScore, time / serviceSeconds),
                     Count(penaltyScore, (time - penaltyStart) / bonusSeconds),
                     Count(bonusScore, (time - bonusStart) / bonusSeconds),
                     Count(teamBonusScore, time / serviceSeconds));
+                counted |= serviceText.text != previousService;
             }
-            if (totalText != null) totalText.text = Count(totalScore, (time - totalStart) / totalSeconds).ToString();
+            if (totalText != null)
+            {
+                string previousTotal = totalText.text;
+                totalText.text = Count(totalScore, (time - totalStart) / totalSeconds).ToString();
+                counted |= totalText.text != previousTotal;
+            }
 
             int shown = 0;
             float finish = rowsStart;
@@ -120,6 +140,7 @@ namespace FoodIsekaiZ.Display
             {
                 if (rows[i] == null || !rows[i].gameObject.activeSelf) continue;
                 float rowTime = time - rowsStart - shown * rowInterval;
+                if (Crossed(rowsStart + shown * rowInterval, time)) PlayRowSound(i, shown);
                 float fade = EaseOut(rowTime / rowFadeSeconds);
                 Vector2 offset = Vector2.down * (1f - fade) * rowRise;
                 rows[i].anchoredPosition = rowOrigins[i] + offset;
@@ -127,7 +148,9 @@ namespace FoodIsekaiZ.Display
                 if (i < rowScores.Length && rowScores[i] != null)
                 {
                     int score = i < playerScores.Count ? playerScores[i] : 0;
+                    string previousScore = rowScores[i].text;
                     rowScores[i].text = Count(score, rowTime / rowCountSeconds).ToString();
+                    counted |= rowScores[i].text != previousScore;
                 }
                 if (i == 0 && firstRowBadge != null)
                 {
@@ -138,8 +161,26 @@ namespace FoodIsekaiZ.Display
                 shown++;
             }
 
+            if (counted && playing && time >= 0f) PlaySound(GameSoundCue.ResultCount);
+            previousTime = time;
             if (time >= finish && time >= totalStart + totalSeconds) playing = false;
         }
+
+        // True once, on the first update at or after this timeline moment while the reveal is playing.
+        private bool Crossed(float moment, float time) => playing && previousTime < moment && time >= moment;
+
+        // The badge row announces the MVP; the other rows pop in on rising notes.
+        private void PlayRowSound(int row, int shown)
+        {
+            if (row == 0 && firstRowBadge != null && firstRowBadge.gameObject.activeInHierarchy)
+            {
+                PlaySound(GameSoundCue.ResultMvp);
+                return;
+            }
+            soundPlayer?.TryPlay(GameSoundCue.ResultRow, false, RowPitches[Mathf.Min(shown, RowPitches.Length - 1)]);
+        }
+
+        private void PlaySound(GameSoundCue cue) => soundPlayer?.TryPlay(cue);
 
         private void CaptureOrigins()
         {

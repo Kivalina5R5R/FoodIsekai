@@ -25,6 +25,12 @@ namespace FoodIsekaiZ.Display
             if (confirmation != null) confirmation.PlayEntrance(order);
         }
 
+        // Opens the card again after its owner left before the round started.
+        public void ResetConfirmation()
+        {
+            if (confirmation != null) confirmation.ResetToCard();
+        }
+
         // Refresh the interaction footprint after the existing card layout expands.
         public void RefreshSelectionBounds()
         {

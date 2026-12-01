@@ -15,6 +15,9 @@ namespace FoodIsekaiZ.Players
 
         public bool IsComplete => assignedNumbers.Count == participants.Count;
 
+        // How many numbers can be claimed (1 to this).
+        public int NumberCount => owners.Length;
+
         public PlayerNumberSelection(IEnumerable<int> tagIds, int numberCount, float holdSeconds)
         {
             if (numberCount < 1 || holdSeconds <= 0f) throw new ArgumentOutOfRangeException();
@@ -44,6 +47,22 @@ namespace FoodIsekaiZ.Players
             for (int i = 0; i < owners.Length; i++)
             {
                 if (owners[i].HasValue) continue;
+                candidates[i] = null;
+                elapsed[i] = 0f;
+            }
+            return true;
+        }
+
+        // Takes a player who left before the round out of the selection; a number they had claimed
+        // becomes free again and any hold they had started resets. Returns false for an unknown tag.
+        public bool RemoveParticipant(int tagId)
+        {
+            if (!participants.Remove(tagId)) return false;
+            assignedNumbers.Remove(tagId);
+            for (int i = 0; i < owners.Length; i++)
+            {
+                if (owners[i] == tagId) owners[i] = null;
+                if (candidates[i] != tagId) continue;
                 candidates[i] = null;
                 elapsed[i] = 0f;
             }

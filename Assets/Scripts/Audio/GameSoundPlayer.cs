@@ -35,6 +35,21 @@ namespace FoodIsekaiZ.Audio
         [Header("Scene Ambience (dB)")]
         // Scene dressing such as the intro curtain sits only just above the music so it never jumps out.
         [SerializeField, Range(-12f, 12f)] private float curtainGainDb = -6f;
+        [Header("Alerts (dB)")]
+        // Round and wallet alerts (last call, closing bell, full wallet) must cut clearly through the music and gameplay.
+        [SerializeField, Range(-12f, 12f)] private float alertGainDb = 1f;
+        // The pickup-blocked ticks and the hurry knocks are authored softer, so they get more lift to reach the same level.
+        [SerializeField, Range(-12f, 12f)] private float softAlertGainDb = 4f;
+        [Header("Action Feedback (dB)")]
+        // Food swap, order complete, auto deposit and the results bonus and MVP fanfares sit level with the gameplay feedback cues.
+        [SerializeField, Range(-12f, 12f)] private float actionFeedbackGainDb = -3f;
+        // Quiet feedback ticks and sweeps (results rows, the results count tick and the menu page) are lifted to the same level.
+        [SerializeField, Range(-12f, 12f)] private float softFeedbackGainDb = 3f;
+        [Header("Interface And Customer Ambience (dB)")]
+        // The how-to-play board and the language switch stay a few dB over the music and below every feedback cue.
+        [SerializeField, Range(-12f, 12f)] private float interfaceAmbienceGainDb = -2f;
+        // The door bell and the quiet leaving bells of customers, just over the music.
+        [SerializeField, Range(-12f, 12f)] private float customerAmbienceGainDb = 1f;
         [Header("Stopping")]
         // Stopped cues fade out over this time instead of cutting off.
         [SerializeField, Min(0.01f)] private float stopFadeSeconds = 0.25f;
@@ -189,6 +204,32 @@ namespace FoodIsekaiZ.Audio
                 case GameSoundCue.CurtainClose:
                 case GameSoundCue.CurtainOpen:
                     return curtainGainDb;
+                case GameSoundCue.WalletFull:
+                case GameSoundCue.LastCall:
+                case GameSoundCue.MealTimeUp:
+                    return alertGainDb;
+                case GameSoundCue.PickupBlocked:
+                case GameSoundCue.CustomerHurry:
+                    return softAlertGainDb;
+                case GameSoundCue.FoodSwap:
+                case GameSoundCue.OrderComplete:
+                case GameSoundCue.AutoDeposit:
+                case GameSoundCue.ResultCoinBonus:
+                case GameSoundCue.ResultMvp:
+                    return actionFeedbackGainDb;
+                case GameSoundCue.ResultRow:
+                case GameSoundCue.ResultCount:
+                case GameSoundCue.MenuPageIn:
+                case GameSoundCue.MenuPageOut:
+                    return softFeedbackGainDb;
+                case GameSoundCue.HowToOpen:
+                case GameSoundCue.HowToPage:
+                case GameSoundCue.HowToClose:
+                case GameSoundCue.LanguageSwitch:
+                    return interfaceAmbienceGainDb;
+                case GameSoundCue.CustomerEnter:
+                case GameSoundCue.CustomerLeave:
+                    return customerAmbienceGainDb;
                 default: return 0f;
             }
         }

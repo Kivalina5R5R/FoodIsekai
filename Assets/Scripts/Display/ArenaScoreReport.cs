@@ -9,7 +9,8 @@ namespace FoodIsekaiZ.Display
 {
     // Sends each player's final score to the Fortal launcher when the last meal wave ends, by their
     // UWB tag in player order, with the MVP starred as the winner. A player with no tag (as in
-    // Simulation) or no number is left out. It adds itself every time a scene loads (a new round
+    // Simulation), no number, or a slot whose name the launcher took off is left out. A player moved
+    // to a spare hat is reported under their current tag with their whole score. It adds itself every time a scene loads (a new round
     // reloads the scene). Console lines start with [ArenaScoreReport].
     public sealed class ArenaScoreReport : MonoBehaviour
     {
@@ -67,7 +68,9 @@ namespace FoodIsekaiZ.Display
             var players = new List<UWBPlayerController>();
             foreach (UWBPlayerController player in spawner.SpawnedPlayers)
             {
-                if (player != null && player.PlayerId > 0 && player.TagId > 0) players.Add(player);
+                // A slot the launcher emptied during the round has nobody to credit, so it is left out.
+                if (player != null && player.PlayerId > 0 && player.TagId > 0 && spawner.IsListedPlayer(player))
+                    players.Add(player);
             }
 
             if (players.Count == 0)

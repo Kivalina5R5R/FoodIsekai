@@ -45,6 +45,23 @@ namespace FoodIsekaiZ.Display
             feedback = StartCoroutine(Enter(order * 0.09f));
         }
 
+        // Turns a confirmed (or confirming) card back into an open card, for a number freed when its
+        // player left before the round started.
+        public void ResetToCard()
+        {
+            StopAllCoroutines();
+            feedback = null;
+            if (replacement != null) Destroy(replacement.gameObject);
+            replacement = null;
+            started = false;
+            revealed = false;
+            occupied = false;
+            IsEntering = false;
+            CaptureScale();
+            transform.localScale = authoredScale;
+            gameObject.SetActive(true);
+        }
+
         public void SetOccupied(bool value)
         {
             if (started || IsEntering || occupied == value) return;

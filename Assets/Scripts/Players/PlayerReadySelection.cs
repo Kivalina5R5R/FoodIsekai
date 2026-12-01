@@ -68,6 +68,37 @@ namespace FoodIsekaiZ.Players
             if (readyRoot != null) readyRoot.SetActive(false);
         }
 
+        private void OnEnable()
+        {
+            if (playerSpawner != null) playerSpawner.PlayerRemoved += OnPlayerRemoved;
+        }
+
+        private void OnDisable()
+        {
+            if (playerSpawner != null) playerSpawner.PlayerRemoved -= OnPlayerRemoved;
+        }
+
+        // The launcher took a name off before the round locked: that player leaves the cards, and a
+        // number they had already claimed opens again for the others.
+        private void OnPlayerRemoved(int tagId)
+        {
+            if (rosterLocked || completed) return;
+            observedTags.Remove(tagId);
+            roundPlayers.RemoveAll(player => player == null || player.TagId == tagId);
+            if (selection == null) return;
+
+            if (activeZones != null)
+            {
+                foreach (PlayerReadyZone zone in activeZones)
+                {
+                    if (selection.GetOwner(zone.PlayerNumber) == tagId) zone.ResetConfirmation();
+                }
+            }
+
+            selection.RemoveParticipant(tagId);
+            ResizeReadyZones();
+        }
+
         // Connected to the intro's completion event instead of starting the game directly.
         public void BeginSelection()
         {
@@ -123,12 +154,13 @@ namespace FoodIsekaiZ.Players
                     selection.GetOwner(zone.PlayerNumber), contested, occupants > 0);
             }
 
-            if (!selection.IsComplete) return;
+            if (players.Count == 0 || !selection.IsComplete) return;
             foreach (PlayerReadyZone zone in activeZones)
             {
                 if (selection.GetOwner(zone.PlayerNumber).HasValue && !zone.IsConfirmationFinished) return;
             }
-            for (int p = 0; p < players.Count; p++)
+            // Once locked, a player hidden because the launcher emptied their slot must not hold the start.
+            for (int p = 0; p < players.Count && !rosterLocked; p++)
             {
                 if (players[p] == null || !players[p].IsAvailableForSelection) return;
             }
@@ -142,7 +174,7 @@ namespace FoodIsekaiZ.Players
             if (!guideFinished) return;
             completed = true;
             if (readyRoot != null) readyRoot.SetActive(false);
-            for (int p = 0; p < players.Count; p++) players[p].EnterGameplay();
+            for (int p = 0; p < players.Count; p++) if (players[p] != null) players[p].EnterGameplay();
             SetGameplayVisible(true);
             PlayerSessionLog.BeginSession(players.Count);
             onAllPlayersReady.Invoke();
@@ -234,7 +266,18 @@ namespace FoodIsekaiZ.Players
 
         private void ResizeReadyZones()
         {
-            activeZones = new PlayerReadyZone[roundPlayers.Count];
+            // Never fewer cards than the highest number already claimed, so a claimed card stays on
+            // the wall after someone with a lower number leaves.
+            int count = roundPlayers.Count;
+            for (int number = zones.Length; number > count; number--)
+            {
+                if (number <= selection.NumberCount && selection.GetOwner(number).HasValue)
+                {
+                    count = number;
+                    break;
+                }
+            }
+            activeZones = new PlayerReadyZone[count];
             for (int i = 0; i < zones.Length; i++)
             {
                 bool included = i < activeZones.Length;
