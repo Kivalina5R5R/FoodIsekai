@@ -828,3 +828,4 @@ MonoBehaviour:
   idleLift: []
   idleRestMinSeconds: 3
   idleRestMaxSeconds: 6
+  walkStopFrame: 15

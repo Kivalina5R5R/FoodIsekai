@@ -552,7 +552,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 52b5b64fdac94740afbdf60fe03be2dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Fortal.UWB.UWBManager
-  transportMode: 0
+  transportMode: 2
   connectOnStart: 1
   autoReconnect: 1
   reconnectDelaySeconds: 2
@@ -762,7 +762,7 @@ MonoBehaviour:
     color: {r: 0.25, g: 0.85, b: 1, a: 1}
     canBeOrdered: 1
   - food: 3
-    displayName: STARTERS
+    displayName: APPETIZERS
     color: {r: 1, g: 0.75, b: 0.25, a: 1}
     canBeOrdered: 1
   - food: 4
@@ -12510,9 +12510,9 @@ MonoBehaviour:
   m_fontSize: 17
   m_fontSizeBase: 17
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 10
+  m_fontSizeMax: 17
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -19839,7 +19839,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2026091032}
-  m_Text: Starters
+  m_Text: Appetizers
   m_OffsetZ: 0
   m_CharacterSize: 0.016
   m_LineSpacing: 1
@@ -30518,7 +30518,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: STARTERS
+  m_text: APPETIZERS
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}
   m_sharedMaterial: {fileID: -7075264514926555091, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}

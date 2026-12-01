@@ -46,9 +46,16 @@ namespace FoodIsekaiZ.Display
         [SerializeField, Min(0f)] private float stopCrossfadeSeconds = 0.5f;
         // The slowest the walk clip plays while the NPC brakes, as a share of normal speed.
         [SerializeField, Range(0.05f, 1f)] private float slowestWalkPace = 0.35f;
+        // The walk clip frame whose pose looks most like the idle's first frame. While walking in, the
+        // walk clip is sped up or slowed down slightly so it lands on this frame just as the NPC stops,
+        // and the blend into idle then joins two near-identical poses. Negative turns this off.
+        [SerializeField] private int walkStopFrame = -1;
+        // How much the walk clip may speed up or slow down to reach the stop frame, as a share of its speed.
+        [SerializeField, Range(0f, 0.5f)] private float walkSteerRange = 0.25f;
         // On arrival the original still picture (the body image) shows for at least this long before
-        // the idle clip takes over, so the NPC lands exactly on its authored pose. Zero skips it.
-        [SerializeField, Min(0f)] private float arrivalStillSeconds = 0.05f;
+        // the idle clip takes over, so the NPC lands exactly on its authored pose. Zero skips it and
+        // blends the walk straight into the idle, which reads as one motion instead of a third pose.
+        [SerializeField, Min(0f)] private float arrivalStillSeconds;
 
         // Seeking back to the resting pose takes a moment, so the old picture stays this long before fading.
         private const float RestSeekHoldSeconds = 0.08f;
@@ -66,6 +73,8 @@ namespace FoodIsekaiZ.Display
         private bool holdingStill;
         private float stillRemaining;
         private float stillFadeRemaining;
+        private float walkPace = 1f;
+        private float walkSteer = 1f;
 
         private bool Animated => look == NpcLook.Animated && frameImage != null;
 
@@ -131,6 +140,12 @@ namespace FoodIsekaiZ.Display
             bool stopping = walking && !value;
             arrivePending = stopping && arriveClip != null;
             walking = value;
+            VideoPlayer shownPlayer = players[shown];
+            if (stopping && Animated && shownPlayer != null && IsWalkClip(shownPlayer.clip))
+            {
+                // Freeze the step the NPC stopped on, so the blend starts from that exact pose.
+                shownPlayer.Pause();
+            }
             if (stopping)
             {
                 BeginArrivalStill();
@@ -153,12 +168,57 @@ namespace FoodIsekaiZ.Display
         // Pace is the NPC's speed as a share of its walking speed (1 walks normally).
         public void SetWalkPace(float pace)
         {
+            walkPace = Mathf.Lerp(slowestWalkPace, 1f, Mathf.Clamp01(pace));
+            ApplyWalkSpeed();
+        }
+
+        // Steers the walk clip so it reaches the stop frame just as the NPC stops. Cruise seconds is the
+        // walking time left before braking starts. Braking seconds is the whole braking time, and
+        // braking left is the share of it still to come (1 before braking, 0 at the stop).
+        // Call it every frame while the NPC walks in; it corrects itself as it goes.
+        public void SteerWalkToStop(float cruiseSeconds, float brakingSeconds, float brakingLeft)
+        {
+            VideoPlayer player = players[shown];
+            if (player == null || walkStopFrame < 0 || walkClip == null || currentClip != walkClip ||
+                player.clip != walkClip || switching >= 0)
+            {
+                return;
+            }
+
+            float fps = (float)walkClip.frameRate;
+            long frameCount = (long)walkClip.frameCount;
+            if (fps <= 0f || frameCount <= 1)
+            {
+                return;
+            }
+
+            // Clip seconds still to play at the unsteered speed: full speed while cruising, then the
+            // braking pace, which falls in step with the share of braking left.
+            float left = Mathf.Clamp01(brakingLeft);
+            float clipLeft = Mathf.Max(0f, cruiseSeconds) + Mathf.Max(0f, brakingSeconds) *
+                (slowestWalkPace * left + (1f - slowestWalkPace) * left * left * 0.5f);
+            if (clipLeft < 0.04f)
+            {
+                return;
+            }
+
+            float length = frameCount / fps;
+            float target = (walkStopFrame % frameCount + 0.5f) / fps;
+            float landing = (float)player.time + clipLeft;
+            // The shortest way round the loop to the target, ahead or behind.
+            float error = Mathf.Repeat(target - landing + length * 0.5f, length) - length * 0.5f;
+            walkSteer = Mathf.Clamp(1f + error / clipLeft, 1f - walkSteerRange, 1f + walkSteerRange);
+            ApplyWalkSpeed();
+        }
+
+        private void ApplyWalkSpeed()
+        {
             VideoPlayer player = players[shown];
             if (player == null || !IsWalkClip(currentClip))
             {
                 return;
             }
-            player.playbackSpeed = Mathf.Lerp(slowestWalkPace, 1f, Mathf.Clamp01(pace));
+            player.playbackSpeed = walkPace * walkSteer;
         }
 
         private bool IsWalkClip(VideoClip clip)
@@ -187,6 +247,7 @@ namespace FoodIsekaiZ.Display
             holdingStill = false;
             stillFadeRemaining = 0f;
             Image body = BodyImage();
+            frameImage.canvasRenderer.SetAlpha(1f);
             frameImage.gameObject.SetActive(Animated);
             if (body != null)
             {
@@ -219,10 +280,12 @@ namespace FoodIsekaiZ.Display
             stillFadeRemaining = 0f;
         }
 
-        // The idle clip takes over: the video shows again and the still picture under it fades away.
+        // The idle clip takes over: the video fades in over the still picture, which then hides.
+        // Fading the video in (rather than the still out beneath it) avoids the idle popping in on top.
         private void EndArrivalStill()
         {
             holdingStill = false;
+            frameImage.canvasRenderer.SetAlpha(0f);
             frameImage.gameObject.SetActive(true);
             stillFadeRemaining = crossfadeSeconds;
             if (stillFadeRemaining <= 0f)
@@ -236,8 +299,10 @@ namespace FoodIsekaiZ.Display
             if (holdingStill)
             {
                 stillRemaining -= deltaTime;
-                // Wait for the incoming clip's first frame, so the video never shows the old clip.
-                if (stillRemaining <= 0f && switching < 0)
+                // Wait for the incoming clip's first frame, so the video never shows the old clip,
+                // and for the walking picture to finish fading, so only two pictures ever blend.
+                bool walkStillFading = crossfade != null && crossfade.IsFading;
+                if (stillRemaining <= 0f && switching < 0 && !walkStillFading)
                 {
                     EndArrivalStill();
                 }
@@ -248,18 +313,18 @@ namespace FoodIsekaiZ.Display
                 return;
             }
             stillFadeRemaining -= deltaTime;
-            Image body = BodyImage();
-            if (stillFadeRemaining <= 0f || body == null)
+            if (stillFadeRemaining <= 0f)
             {
                 HideStill();
                 return;
             }
-            body.canvasRenderer.SetAlpha(Mathf.SmoothStep(0f, 1f, stillFadeRemaining / crossfadeSeconds));
+            frameImage.canvasRenderer.SetAlpha(Mathf.SmoothStep(1f, 0f, stillFadeRemaining / crossfadeSeconds));
         }
 
         private void HideStill()
         {
             stillFadeRemaining = 0f;
+            frameImage.canvasRenderer.SetAlpha(1f);
             Image body = BodyImage();
             if (body != null && Animated)
             {
@@ -342,6 +407,8 @@ namespace FoodIsekaiZ.Display
 
             currentClip = next;
             restRemaining = 0f;
+            walkPace = 1f;
+            walkSteer = 1f;
             int target = 1 - shown;
             VideoPlayer player = players[target];
             if (player.clip != next)
@@ -383,6 +450,12 @@ namespace FoodIsekaiZ.Display
             crossfade?.Begin(0f, stopping ? stopCrossfadeSeconds : crossfadeSeconds);
             frameImage.texture = textures[index];
             players[old].Stop();
+            if (stopping && currentClip == idleClip && idleRestMaxSeconds > 0f)
+            {
+                // Settle into the resting pose first, so a big idle gesture never starts mid-stop.
+                players[index].Pause();
+                restRemaining = Random.Range(idleRestMinSeconds, Mathf.Max(idleRestMinSeconds, idleRestMaxSeconds));
+            }
             PreloadNext();
         }
 

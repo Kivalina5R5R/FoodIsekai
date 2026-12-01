@@ -681,6 +681,7 @@ MonoBehaviour:
   idleLift: []
   idleRestMinSeconds: 3
   idleRestMaxSeconds: 6
+  walkStopFrame: 28
 --- !u!1 &8902021650813754611
 GameObject:
   m_ObjectHideFlags: 0

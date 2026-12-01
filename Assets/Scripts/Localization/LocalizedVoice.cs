@@ -15,6 +15,14 @@ namespace FoodIsekaiZ.Localization
             if (target == null) target = GetComponent<AudioSource>();
         }
 
+        // Replaces both voice clips, for a runtime copy of a speech bubble that says a new line.
+        public void SetClips(AudioClip englishClip, AudioClip thaiClip)
+        {
+            english = englishClip;
+            thai = thaiClip;
+            if (isActiveAndEnabled) Apply(GameLanguage.Current);
+        }
+
         private void OnEnable()
         {
             GameLanguage.Changed += Apply;

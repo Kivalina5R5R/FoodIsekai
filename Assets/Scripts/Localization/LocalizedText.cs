@@ -24,6 +24,9 @@ namespace FoodIsekaiZ.Localization
         [SerializeField] private float thaiCharacterSpacing;
         // Thin Thai strokes are hard to read at small sizes; this adds Bold in Thai mode only.
         [SerializeField] private bool thaiBold;
+        // Extra room between lines in Thai mode only, added to the authored line spacing, so marks
+        // above and below the letters do not crowd the next line.
+        [SerializeField] private float thaiLineSpacing;
         // Moves the label in Thai mode only, for artwork the taller Thai text would otherwise overlap.
         [SerializeField] private Vector2 thaiOffset;
         private FontStyles authoredStyle;
@@ -32,6 +35,7 @@ namespace FoodIsekaiZ.Localization
         private float authoredSizeMin;
         private float authoredSizeMax;
         private float authoredCharacterSpacing;
+        private float authoredLineSpacing;
 
         private void Awake()
         {
@@ -45,6 +49,7 @@ namespace FoodIsekaiZ.Localization
             authoredSizeMin = target.fontSizeMin * restore;
             authoredSizeMax = target.fontSizeMax * restore;
             authoredCharacterSpacing = target.characterSpacing - (copiedInThai ? thaiCharacterSpacing : 0f);
+            authoredLineSpacing = target.lineSpacing - (copiedInThai ? thaiLineSpacing : 0f);
             authoredStyle = copiedInThai && thaiBold ? target.fontStyle & ~FontStyles.Bold : target.fontStyle;
             authoredPosition = target.rectTransform.anchoredPosition - (copiedInThai ? thaiOffset : Vector2.zero);
         }
@@ -86,6 +91,8 @@ namespace FoodIsekaiZ.Localization
                 target.rectTransform.anchoredPosition = authoredPosition + (thaiMode ? thaiOffset : Vector2.zero);
             if (thaiCharacterSpacing != 0f)
                 target.characterSpacing = authoredCharacterSpacing + (thaiMode ? thaiCharacterSpacing : 0f);
+            if (thaiLineSpacing != 0f)
+                target.lineSpacing = authoredLineSpacing + (thaiMode ? thaiLineSpacing : 0f);
             if (string.IsNullOrEmpty(english)) return;
             string text = thaiMode && !string.IsNullOrEmpty(thai) ? thai : english;
             if (target.text != text) target.text = text;

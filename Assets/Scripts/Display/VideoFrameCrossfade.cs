@@ -50,6 +50,9 @@ namespace FoodIsekaiZ.Display
             Follow(1f);
         }
 
+        // True while the old picture is still showing over the new one.
+        public bool IsFading => overlay != null && overlay.gameObject.activeSelf;
+
         // Advances the fade; call once per frame.
         public void Tick(float deltaTime)
         {

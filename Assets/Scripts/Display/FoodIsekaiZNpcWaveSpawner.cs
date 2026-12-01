@@ -823,6 +823,13 @@ namespace FoodIsekaiZ.Display
                 {
                     BeginNpcFinalApproach(slotIndex, movementSpeed, stoppingDuration);
                 }
+                else if (npcAnimations[slotIndex] != null)
+                {
+                    // Time the walk clip so the NPC stops on the step that matches its idle pose.
+                    float cruiseSeconds = (distanceToTarget - movementSpeed * farWalkSeconds - nearTargetDistance) /
+                        movementSpeed;
+                    npcAnimations[slotIndex].SteerWalkToStop(cruiseSeconds, stoppingDuration, 1f);
+                }
             }
 
             if (npcApproachingAtSlots[slotIndex])
@@ -840,6 +847,7 @@ namespace FoodIsekaiZ.Display
                 if (npcAnimations[slotIndex] != null)
                 {
                     npcAnimations[slotIndex].SetWalkPace(remaining);
+                    npcAnimations[slotIndex].SteerWalkToStop(0f, npcApproachDurations[slotIndex], remaining);
                 }
                 if (progress >= 1f)
                 {

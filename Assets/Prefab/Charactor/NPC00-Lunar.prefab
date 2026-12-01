@@ -306,10 +306,11 @@ MonoBehaviour:
   thai: "\u0E40\u0E01\u0E47\u0E1A\u0E44\u0E27\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E04\u0E30\u0E41\u0E19\u0E19\u0E42\u0E1A\u0E19\u0E31\u0E2A\n\u0E15\u0E2D\u0E19\u0E08\u0E1A\u0E44\u0E14\u0E49\u0E19\u0E30!"
   englishFont: {fileID: 11400000, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}
   thaiFont: {fileID: 11400000, guid: be18c2e6e13ba8e4896d9ceabde6c14c, type: 2}
-  thaiSizeScale: 1.15
+  thaiSizeScale: 1.25
   thaiCharacterSpacing: 6
   thaiBold: 0
   thaiOffset: {x: 0, y: 0}
+  thaiLineSpacing: 12
 --- !u!1 &2420752895107431731
 GameObject:
   m_ObjectHideFlags: 0
@@ -744,10 +745,11 @@ MonoBehaviour:
   thai: "\u0E01\u0E48\u0E2D\u0E19\u0E40\u0E1B\u0E34\u0E14\u0E23\u0E49\u0E32\u0E19\n\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E1E\u0E34\u0E40\u0E28\u0E29\n\u0E43\u0E2B\u0E49\u0E07\u0E32\u0E19\u0E43\u0E19\u0E04\u0E23\u0E31\u0E27\u0E07\u0E48\u0E32\u0E22\u0E02\u0E36\u0E49\u0E19\u0E2A\u0E31\u0E01\u0E2B\u0E19\u0E48\u0E2D\u0E22!"
   englishFont: {fileID: 11400000, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}
   thaiFont: {fileID: 11400000, guid: be18c2e6e13ba8e4896d9ceabde6c14c, type: 2}
-  thaiSizeScale: 1.15
+  thaiSizeScale: 1.25
   thaiCharacterSpacing: 6
   thaiBold: 0
   thaiOffset: {x: 0, y: 0}
+  thaiLineSpacing: 12
 --- !u!1 &3215290763822658360
 GameObject:
   m_ObjectHideFlags: 0
@@ -1571,7 +1573,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -34, y: 522}
+  m_AnchoredPosition: {x: -34, y: 250}
   m_SizeDelta: {x: 210, y: 26}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8683872895982629551
@@ -1974,8 +1976,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "the head chef here.\nI\u2019ll show you how to\nserve the food!\n\nFirst,
-    stand on the\nnumbered spot,\nthen just run!"
+  m_text: "Head Chef of the\nAnotherworld Restaurant"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}
   m_sharedMaterial: {fileID: -7075264514926555091, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}
@@ -2060,17 +2061,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FoodIsekaiZ.Localization.LocalizedText
   target: {fileID: 2393140535618404833}
-  english: "the head chef here.\nI\u2019ll show you how to\nserve the food!\n\nFirst,
-    stand on the\nnumbered spot,\nthen just run!"
-  thai: "\u0E40\u0E1B\u0E47\u0E19\u0E2B\u0E31\u0E27\u0E2B\u0E19\u0E49\u0E32\u0E40\u0E0A\u0E1F\u0E17\u0E35\u0E48\u0E19\u0E35\u0E48
-    \u0E40\u0E14\u0E35\u0E4B\u0E22\u0E27\u0E09\u0E31\u0E19\u0E08\u0E30\n\u0E1A\u0E2D\u0E01\u0E27\u0E34\u0E18\u0E35\u0E40\u0E2A\u0E34\u0E23\u0E4C\u0E1F\u0E2D\u0E32\u0E2B\u0E32\u0E23\u0E43\u0E2B\u0E49\u0E40\u0E2D\u0E07!\n\n\u0E43\u0E2B\u0E49\u0E04\u0E38\u0E13\u0E44\u0E1B\u0E22\u0E37\u0E19\u0E15\u0E23\u0E07\u0E08\u0E38\u0E14\u0E17\u0E35\u0E48\u0E21\u0E35\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02\n\u0E01\u0E33\u0E01\u0E31\u0E1A\u0E40\u0E2D\u0E32\u0E44\u0E27\u0E49
-    \u0E08\u0E32\u0E01\u0E19\u0E31\u0E49\u0E19\u0E01\u0E47\u0E27\u0E34\u0E48\u0E07\u0E44\u0E14\u0E49\u0E40\u0E25\u0E22!"
+  english: "Head Chef of the\nAnotherworld Restaurant"
+  thai: "\u0e2b\u0e31\u0e27\u0e2b\u0e19\u0e49\u0e32\u0e40\u0e0a\u0e1f\u0e1b\u0e23\u0e30\u0e08\u0e33\n\u0e23\u0e49\u0e32\u0e19\u0e2d\u0e32\u0e2b\u0e32\u0e23\u0e15\u0e48\u0e32\u0e07\u0e42\u0e25\u0e01"
   englishFont: {fileID: 11400000, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}
   thaiFont: {fileID: 11400000, guid: be18c2e6e13ba8e4896d9ceabde6c14c, type: 2}
-  thaiSizeScale: 1.15
+  thaiSizeScale: 1.25
   thaiCharacterSpacing: 6
   thaiBold: 0
   thaiOffset: {x: 0, y: 0}
+  thaiLineSpacing: 12
 --- !u!1 &9062672850807631483
 GameObject:
   m_ObjectHideFlags: 0
@@ -2084,6 +2083,7 @@ GameObject:
   - component: {fileID: 5673761613403937027}
   - component: {fileID: 900000000000000022}
   - component: {fileID: 9200000000000000005}
+  - component: {fileID: 9200000000000000007}
   m_Layer: 0
   m_Name: TextIntro
   m_TagString: Untagged
@@ -2161,7 +2161,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 73ed3134d646b45428d9511e22c16a74, type: 3}
+  m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
   m_Volume: 0.55
   m_Pitch: 1
@@ -2260,8 +2260,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FoodIsekaiZ.Localization.LocalizedVoice
   target: {fileID: 900000000000000022}
-  english: {fileID: 8300000, guid: 73ed3134d646b45428d9511e22c16a74, type: 3}
-  thai: {fileID: 8300000, guid: 11ef585e1f3cf444caeaf3954ec26be1, type: 3}
+  english: {fileID: 0}
+  thai: {fileID: 0}
+--- !u!114 &9200000000000000007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9062672850807631483}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ef8f4342cbe485587662a1e4a8b4d3b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FoodIsekaiZ.Display.GuideFollowUpLine
+  heading: {fileID: 6604252711282290402}
+  body: {fileID: 9200000000000000002}
+  english: "I\u2019ll show you how to\nserve the food!\n\nFirst, stand on the\nnumbered spot,\nthen just run!"
+  thai: "\u0e40\u0e14\u0e35\u0e4b\u0e22\u0e27\u0e09\u0e31\u0e19\u0e08\u0e30\u0e1a\u0e2d\u0e01\n\u0e27\u0e34\u0e18\u0e35\u0e40\u0e2a\u0e34\u0e23\u0e4c\u0e1f\u0e2d\u0e32\u0e2b\u0e32\u0e23\u0e43\u0e2b\u0e49\u0e40\u0e2d\u0e07!\n\n\u0e43\u0e2b\u0e49\u0e04\u0e38\u0e13\u0e44\u0e1b\u0e22\u0e37\u0e19\u0e15\u0e23\u0e07\u0e08\u0e38\u0e14\n\u0e17\u0e35\u0e48\u0e21\u0e35\u0e15\u0e31\u0e27\u0e40\u0e25\u0e02\u0e01\u0e33\u0e01\u0e31\u0e1a\u0e40\u0e2d\u0e32\u0e44\u0e27\u0e49\n\u0e08\u0e32\u0e01\u0e19\u0e31\u0e49\u0e19\u0e01\u0e47\u0e27\u0e34\u0e48\u0e07\u0e44\u0e14\u0e49\u0e40\u0e25\u0e22!"
+  englishVoice: {fileID: 0}
+  thaiVoice: {fileID: 0}
 --- !u!1 &9152435886489037694
 GameObject:
   m_ObjectHideFlags: 0

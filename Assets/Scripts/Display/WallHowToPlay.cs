@@ -3,6 +3,7 @@ using System.Collections;
 using FoodIsekaiZ.Localization;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace FoodIsekaiZ.Display
@@ -15,6 +16,7 @@ namespace FoodIsekaiZ.Display
     // The board is built in code on its own canvas over the wall; its pictures load from
     // Resources/UI/HowToPlay (the board itself was drawn by Codex in the style of the Result panel).
     // Words follow GameLanguage (T on the keyboard or the launcher's TH/EN) and swap in place.
+    // In the Editor, the left / right arrow keys do what the launcher's BACK / NEXT do.
     // Runs on unscaled time. Console lines start with [WallHowToPlay].
     public sealed class WallHowToPlay : MonoBehaviour
     {
@@ -23,7 +25,8 @@ namespace FoodIsekaiZ.Display
         private const string ArtFolder = "UI/HowToPlay/";
 
         // The words and picture for one page. Thai lines carry zero-width spaces (U+200B) where a
-        // line may break, since Thai has no spaces between words. Badge is written over the picture
+        // line may break, since Thai has no spaces between words, and a line break between phrases so
+        // each line ends on a whole phrase instead of leaving one word alone. Badge is written over the picture
         // when it is not empty (the number on the ready card).
         private sealed class Page
         {
@@ -49,19 +52,19 @@ namespace FoodIsekaiZ.Display
         {
             new Page("Step1Number", "1", "PICK YOUR NUMBER", "เลือก​หมายเลข​ของ​คุณ",
                 "Stand on a number spot on the floor for 2 seconds. That number is you for the whole game.",
-                "ยืน​บน​จุด​หมายเลข​บน​พื้น 2 วินาที หมายเลข​นั้น​คือ​ตัว​คุณ​ตลอด​เกม"),
+                "ยืน​บน​จุด​หมายเลข​บน​พื้น 2 วินาที\nหมายเลข​นั้น​คือ​ตัว​คุณ​ตลอด​เกม"),
             new Page("Step2Food", "", "GRAB THE FOOD", "หยิบ​อาหาร",
                 "Walk onto a food station to pick up its dish. Your plate holds one of each dish.",
-                "เดิน​ไป​ที่​จุด​อาหาร​เพื่อ​หยิบ​จาน​นั้น จาน​ของ​คุณ​ถือ​อาหาร​ได้​อย่าง​ละ 1 จาน"),
+                "เดิน​ไป​ที่​จุด​อาหาร​เพื่อ​หยิบ​จาน​นั้น\nจาน​ของ​คุณ​ถือ​อาหาร​ได้​อย่าง​ละ 1 จาน"),
             new Page("Step3Customer", "", "SERVE THE CUSTOMERS", "เสิร์ฟ​ลูกค้า",
                 "Bring each customer the dish on their order before they get angry and leave. Omakase eats anything!",
-                "นำ​อาหาร​ที่​ลูกค้า​สั่ง​ไป​ส่ง​ก่อน​ลูกค้า​โกรธ​แล้ว​เดิน​ออก Omakase กิน​อะไร​ก็ได้!"),
+                "นำ​อาหาร​ที่​ลูกค้า​สั่ง​ไป​ส่ง​ก่อน​ลูกค้า​โกรธ​แล้ว​เดิน​ออก\nOmakase กิน​อะไร​ก็ได้!"),
             new Page("Step4Coins", "", "BANK THE COINS", "เก็บ​เหรียญ​เข้า​ธนาคาร",
                 "Pick up the coins a happy customer leaves, then carry them to the Cashier.",
-                "เก็บ​เหรียญ​ที่​ลูกค้า​จ่าย แล้ว​นำ​ไป​ฝาก​ที่​ธนาคาร​กิลด์"),
+                "เก็บ​เหรียญ​ที่​ลูกค้า​จ่าย\nแล้ว​นำ​ไป​ฝาก​ที่​ธนาคาร​กิลด์"),
             new Page("Step5Perk", "", "BUY PERKS ON BREAKS", "ซื้อ​เพิร์ค​ตอน​พัก",
                 "Between meals, stand on a perk card to buy it with team coins. Coins left at the end become bonus score.",
-                "ระหว่าง​มื้อ ยืน​บน​การ์ด​เพิร์ค​เพื่อ​ซื้อ​ด้วย​เงิน​ทีม เหรียญ​ที่​เหลือ​ตอน​จบ​เกม​กลาย​เป็น​คะแนน​โบนัส"),
+                "ระหว่าง​มื้อ ยืน​บน​การ์ด​เพิร์ค​เพื่อ​ซื้อ​ด้วย​เงิน​ทีม\nเหรียญ​ที่​เหลือ​ตอน​จบ​เกม​กลาย​เป็น​คะแนน​โบนัส"),
         };
 
         // Wall canvas units (the wall canvas is 1536 x 435). The board art is 3 : 1.
@@ -72,6 +75,13 @@ namespace FoodIsekaiZ.Display
         // The text column to the right of the medallion.
         private const float TextCentreX = 150f;
         private const float TextWidth = 680f;
+        // Thai sits taller than English (marks above and below), so it gets its own sizes and more
+        // room between lines; English keeps the sizes the labels are built with.
+        private const float EnglishTitleSize = 58f;
+        private const float EnglishBodySize = 32f;
+        private const float ThaiTitleSize = 54f;
+        private const float ThaiBodySize = 34f;
+        private const float ThaiBodyLineSpacing = 18f;
 
         private static readonly Color DimColour = new Color(0.08f, 0.04f, 0.02f, 0.6f);
         private static readonly Color TitleColour = new Color(0.36f, 0.2f, 0.11f, 1f);
@@ -195,12 +205,30 @@ namespace FoodIsekaiZ.Display
             pictureRect.anchoredPosition = MedallionCentre + new Vector2(0f, Mathf.Sin(time * BobSpeed) * BobHeight * bob);
             pictureRect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(time * BobSpeed * 0.5f) * 3f * bob);
 
+            if (open) ReadArrowKeys();
             if (!open || showing != null || heldByLauncher) return;
 
             pageTime += Time.unscaledDeltaTime;
             if (pageTime < PageSeconds) return;
             if (current >= Pages.Length - 1) Close();
             else Play(TurnTo(current + 1));
+        }
+
+        // Left / right arrow: back / next, the same as the launcher's buttons (the launcher reads the
+        // page back from PageNumber). Next on the last page closes the board, as running out of pages does.
+        private void ReadArrowKeys()
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard == null) return;
+            if (keyboard.leftArrowKey.wasPressedThisFrame)
+            {
+                GoToPage(PageNumber - 1);
+                return;
+            }
+
+            if (!keyboard.rightArrowKey.wasPressedThisFrame) return;
+            if (PageNumber >= PageCount) Close();
+            else GoToPage(PageNumber + 1);
         }
 
         private void LoadPictures()
@@ -223,6 +251,9 @@ namespace FoodIsekaiZ.Display
                 if (font != null && text.font != font) text.font = font;
             }
 
+            SizeText(title, thai ? ThaiTitleSize : EnglishTitleSize, 0f);
+            SizeText(body, thai ? ThaiBodySize : EnglishBodySize, thai ? ThaiBodyLineSpacing : 0f);
+
             picture.sprite = pictures[index];
             picture.enabled = pictures[index] != null;
             badge.text = page.Badge;
@@ -235,6 +266,15 @@ namespace FoodIsekaiZ.Display
             }
 
             pageTime = 0f;
+        }
+
+        // Auto-size still shrinks a long line, down to half of the given size.
+        private static void SizeText(TMP_Text text, float size, float lineSpacing)
+        {
+            text.fontSizeMax = size;
+            text.fontSizeMin = size * 0.5f;
+            text.fontSize = size;
+            text.lineSpacing = lineSpacing;
         }
 
         private void Play(IEnumerator routine)
@@ -370,9 +410,9 @@ namespace FoodIsekaiZ.Display
             badge = Label("Badge", picture.rectTransform, layer, 110f, BadgeColour, Vector2.zero, new Vector2(PictureSize, PictureSize));
             badge.fontStyle = FontStyles.Bold;
 
-            title = Label("Title", page, layer, 58f, TitleColour, new Vector2(TextCentreX, 55f), new Vector2(TextWidth, 70f));
+            title = Label("Title", page, layer, EnglishTitleSize, TitleColour, new Vector2(TextCentreX, 55f), new Vector2(TextWidth, 70f));
             title.fontStyle = FontStyles.Bold;
-            body = Label("Body", page, layer, 32f, BodyColour, new Vector2(TextCentreX, -42f), new Vector2(TextWidth - 40f, 110f));
+            body = Label("Body", page, layer, EnglishBodySize, BodyColour, new Vector2(TextCentreX, -42f), new Vector2(TextWidth - 40f, 120f));
 
             var row = new GameObject("Dots", typeof(RectTransform), typeof(HorizontalLayoutGroup));
             row.layer = layer;

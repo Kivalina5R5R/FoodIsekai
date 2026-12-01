@@ -107,6 +107,29 @@ namespace FoodIsekaiZ.Display
             if (introDialogue != null) introDialogue.SetActive(false);
         }
 
+        // The authored intro bubble, so a follow-up line can be made from it.
+        public GameObject IntroDialogue => introDialogue;
+
+        // Once she is standing, closes the open bubble and opens the given line in its place with its
+        // voice. HasOpenedDialogue and HasFinishedSpeaking then follow the new line. The optional
+        // beforeOpen runs while the bubble is closed, so the same bubble can be rewritten in place.
+        public void SayNext(GameObject line, System.Action beforeOpen = null)
+        {
+            if (entrance != null) StopCoroutine(entrance);
+            entrance = StartCoroutine(SwapDialogue(line, beforeOpen));
+        }
+
+        private IEnumerator SwapDialogue(GameObject line, System.Action beforeOpen)
+        {
+            HasOpenedDialogue = false;
+            yield return AnimateDialogue(false);
+            beforeOpen?.Invoke();
+            UseDialogue(line);
+            yield return AnimateDialogue(true);
+            HasOpenedDialogue = true;
+            entrance = null;
+        }
+
         // Select authored dialogue before starting the matching guide entrance.
         public void UsePerkDialogue(bool usePerk)
         {

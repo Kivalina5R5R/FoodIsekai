@@ -52,6 +52,9 @@ namespace FoodIsekaiZ.Players
         // True while the game has not started and START has not been pressed yet.
         public bool IsWaitingForStart => !completed && !startPressed;
 
+        // True once nothing holds the game back for the launcher: START was pressed, or none is needed.
+        public bool HasStartGoAhead => !waitForStartPress || startPressed;
+
         // From now on the number cards come up, and so the game starts, only once StartPressed has
         // been called.
         public void WaitForStartPress() => waitForStartPress = true;
