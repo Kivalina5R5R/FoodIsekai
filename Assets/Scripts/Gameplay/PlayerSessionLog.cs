@@ -15,6 +15,7 @@ namespace FoodIsekaiZ.Gameplay
         public const string FolderName = "PlayerLog";
         private const string FileNameFormat = "yyyy-MM-dd_HH-mm-ss";
         private const int FoodCount = 5;
+        private const int MaximumDishes = 3;
 
         private sealed class MealRecord
         {
@@ -24,6 +25,19 @@ namespace FoodIsekaiZ.Gameplay
             public int wrongFood;
             public int customerPayments;
             public int bankDeposits;
+            public ServiceRecord service;
+        }
+
+        // How quickly one meal's orders were served and its coin piles were picked up.
+        private sealed class ServiceRecord
+        {
+            // Indexed by the order's dish count, 1 to 3.
+            public readonly int[] servedOrders = new int[MaximumDishes + 1];
+            public readonly int[] tippedOrders = new int[MaximumDishes + 1];
+            public int pilesCollected;
+            public int pilesLeft;
+            public float pileWaitTotal;
+            public float pileWaitLongest;
         }
 
         private sealed class CustomerRecord
@@ -83,6 +97,7 @@ namespace FoodIsekaiZ.Gameplay
             public int mealWrongFood;
             public int mealCustomerPayments;
             public int mealBankDeposits;
+            public ServiceRecord mealService = new ServiceRecord();
             public bool hasFinalScore;
             public int scoreBeforeBonus;
             public int leftoverMoneyBonus;
@@ -159,11 +174,13 @@ namespace FoodIsekaiZ.Gameplay
                 angryCustomers = Mathf.Max(0, angryCustomers),
                 wrongFood = current.mealWrongFood,
                 customerPayments = current.mealCustomerPayments,
-                bankDeposits = current.mealBankDeposits
+                bankDeposits = current.mealBankDeposits,
+                service = current.mealService
             });
             current.mealWrongFood = 0;
             current.mealCustomerPayments = 0;
             current.mealBankDeposits = 0;
+            current.mealService = new ServiceRecord();
             foreach (CustomerRecord customer in current.customers)
             {
                 if (customer.outcome != null) continue;
@@ -203,9 +220,16 @@ namespace FoodIsekaiZ.Gameplay
         }
 
         // Called once the customer's whole order has been delivered and it starts eating.
-        public static void RecordCustomerServed(ArenaSlot2D slot, int playerId, float waitedSeconds)
+        // Tipped orders were finished in time for the quick-service tip.
+        public static void RecordCustomerServed(ArenaSlot2D slot, int playerId, float waitedSeconds, bool tipped = false)
         {
             if (current == null) return;
+            if (slot != null)
+            {
+                int dishes = Mathf.Clamp(slot.OrderDishCount, 1, MaximumDishes);
+                current.mealService.servedOrders[dishes]++;
+                if (tipped) current.mealService.tippedOrders[dishes]++;
+            }
             if (playerId > 0) GetPlayer(playerId).ordersCompleted++;
             CustomerRecord customer = FindOpenCustomer(slot);
             if (customer != null)
@@ -238,13 +262,30 @@ namespace FoodIsekaiZ.Gameplay
             if (playerId > 0) GetPlayer(playerId).wrongFood++;
         }
 
-        // Money a customer leaves after eating, before anyone carries it to the bank.
+        // A coin pile a player stepped on, with the seconds it had been waiting on the floor.
+        public static void RecordMoneyPileCollected(float waitedSeconds)
+        {
+            if (current == null) return;
+            ServiceRecord service = current.mealService;
+            float waited = Mathf.Max(0f, waitedSeconds);
+            service.pilesCollected++;
+            service.pileWaitTotal += waited;
+            service.pileWaitLongest = Mathf.Max(service.pileWaitLongest, waited);
+        }
+
+        // A coin pile nobody collected before the meal was settled.
+        public static void RecordMoneyPileLeft()
+        {
+            if (current != null) current.mealService.pilesLeft++;
+        }
+
+        // Money a customer leaves after eating, before anyone collects it.
         public static void RecordCustomerPayment(int amount)
         {
             if (current != null && amount > 0) current.mealCustomerPayments += amount;
         }
 
-        // Money that reaches the team bank, by a player, an automatic perk or the break settlement.
+        // Money that reaches the team bank, by a player stepping on it or by the break settlement.
         public static void RecordBankDeposit(int amount)
         {
             if (current != null && amount > 0) current.mealBankDeposits += amount;
@@ -372,6 +413,31 @@ namespace FoodIsekaiZ.Gameplay
             }
         }
 
+        private static void AppendService(StringBuilder text, List<MealRecord> meals)
+        {
+            text.AppendLine("## ทิปและกองเงิน แยกตามมื้อ");
+            text.AppendLine();
+            text.AppendLine("ช่องทิป = ออเดอร์ที่ได้ทิป / ออเดอร์ที่เสิร์ฟสำเร็จ");
+            text.AppendLine();
+            text.AppendLine("| มื้อ | ทิป 1 จาน | ทิป 2 จาน | ทิป 3 จาน | กองเงินที่มีคนเก็บ | ค้างเฉลี่ย (วิ) | " +
+                "ค้างนานสุด (วิ) | ค้างจนหมดมื้อ (กอง) |");
+            text.AppendLine("|---|---:|---:|---:|---:|---:|---:|---:|");
+            foreach (MealRecord meal in meals)
+            {
+                ServiceRecord service = meal.service;
+                text.Append($"| {meal.name} |");
+                for (int dishes = 1; dishes <= MaximumDishes; dishes++)
+                    text.Append($" {service.tippedOrders[dishes]} / {service.servedOrders[dishes]} |");
+                bool anyCollected = service.pilesCollected > 0;
+                string average = anyCollected
+                    ? (service.pileWaitTotal / service.pilesCollected).ToString("0.0", CultureInfo.InvariantCulture) : "-";
+                string longest = anyCollected
+                    ? service.pileWaitLongest.ToString("0.0", CultureInfo.InvariantCulture) : "-";
+                text.AppendLine($" {service.pilesCollected} | {average} | {longest} | {service.pilesLeft} |");
+            }
+            text.AppendLine();
+        }
+
         private static string BuildMarkdown(Session session)
         {
             const string timeFormat = "yyyy-MM-dd HH:mm:ss";
@@ -403,6 +469,8 @@ namespace FoodIsekaiZ.Gameplay
             text.AppendLine($"| **รวม** | **{total.successfulOrders}** | **{total.angryCustomers}** | " +
                 $"**{total.wrongFood}** | **{total.customerPayments}** | **{total.bankDeposits}** |");
             text.AppendLine();
+
+            AppendService(text, session.meals);
 
             text.AppendLine("## ลูกค้าที่เข้าร้าน");
             text.AppendLine();

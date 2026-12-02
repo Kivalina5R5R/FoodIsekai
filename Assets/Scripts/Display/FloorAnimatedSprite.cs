@@ -24,12 +24,17 @@ namespace FoodIsekaiZ.Display
         [SerializeField, Min(0.1f)] private float reminderDuration = 0.95f;
         [SerializeField, Range(0f, 0.5f)] private float reminderGrowth = 0.25f;
         [SerializeField, Range(0f, 20f)] private float reminderShakeDegrees = 8f;
+
+        [Header("Waiting Money Pulse")]
+        // How much larger the pile grows at the top of each beat while it waits to be collected.
+        [SerializeField, Range(0f, 0.5f)] private float waitingPulseGrowth = 0.12f;
+        [SerializeField, Min(0.2f)] private float waitingPulseSeconds = 1.1f;
         private float rewardAge;
         private float ReminderPhase => (rewardAge - reminderDelay) % Mathf.Max(reminderInterval, reminderDuration + 0.1f);
         private int ReminderCycle => rewardAge < reminderDelay ? -1 :
             Mathf.FloorToInt((rewardAge - reminderDelay) / Mathf.Max(reminderInterval, reminderDuration + 0.1f));
-        // Raised once when a visible reward starts a new reminder shake.
-        public event System.Action ReminderStarted;
+        // Raised once when a visible reward starts a new reminder shake, with the seconds it has waited.
+        public event System.Action<float> ReminderStarted;
         public bool IsReminding => motion == MotionKind.Reward && visible && rewardAge >= reminderDelay && ReminderPhase < reminderDuration;
 
         private Sprite currentSprite;
@@ -149,11 +154,11 @@ namespace FoodIsekaiZ.Display
             }
             if (motion == MotionKind.Reward && visible)
             {
-                bool wasReminding = IsReminding;
                 int previousCycle = ReminderCycle;
                 rewardAge += deltaTime;
-                if (IsReminding && ReminderCycle != previousCycle) ReminderStarted?.Invoke();
-                if (wasReminding || IsReminding) SetVerticesDirty();
+                if (IsReminding && ReminderCycle != previousCycle) ReminderStarted?.Invoke(rewardAge);
+                // The waiting pulse never rests, so the pile redraws for as long as it is on the floor.
+                SetVerticesDirty();
             }
             if (!animating) return;
 
@@ -209,6 +214,12 @@ namespace FoodIsekaiZ.Display
                     alpha = 1f;
                     tilt = 0f;
                     center = Vector2.zero;
+                }
+                else if (!animating)
+                {
+                    // Starts from the resting size once the pile has finished appearing.
+                    float beat = (rewardAge - duration) / Mathf.Max(0.2f, waitingPulseSeconds);
+                    scale *= 1f + waitingPulseGrowth * (0.5f - 0.5f * Mathf.Cos(beat * Mathf.PI * 2f));
                 }
                 if (IsReminding)
                 {

@@ -83,7 +83,7 @@ namespace FoodIsekaiZ.Display
 
             for (int slot = 0; slot < seats.Length; slot++)
             {
-                if (seats[slot] <= 0 || FortalArenaPlayers.NameForTag(seats[slot]).Length > 0) continue;
+                if (seats[slot] <= 0 || FortalArenaPlayers.TryGetByTag(seats[slot], out _)) continue;
                 Debug.LogWarning($"[ArenaPlayerNames] Player {slot + 1} carries tag {seats[slot]}, which is not on the launcher's list", this);
             }
         }

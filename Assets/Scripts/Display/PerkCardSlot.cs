@@ -9,6 +9,7 @@ namespace FoodIsekaiZ.Display
         [SerializeField] private Transform artworkParent;
         private GameObject artwork;
         private PerkCardAnimation presentation;
+        private PerkUnavailableLook unavailableLook;
 
         public bool IsHidden => !gameObject.activeInHierarchy || presentation == null || presentation.IsHidden;
         public bool HasRevealed => !gameObject.activeInHierarchy || presentation == null || presentation.HasRevealed;
@@ -21,6 +22,13 @@ namespace FoodIsekaiZ.Display
             return artworkParent != null ? Instantiate(artworkParent, parent, false) : null;
         }
 
+        // Fades the card and shows its tag while the team cannot afford it.
+        public void SetUnavailable(bool value)
+        {
+            if (unavailableLook == null) unavailableLook = GetComponent<PerkUnavailableLook>();
+            if (unavailableLook != null) unavailableLook.Show(value);
+        }
+
         public void Hide()
         {
             presentation = GetComponent<PerkCardAnimation>();
@@ -29,6 +37,7 @@ namespace FoodIsekaiZ.Display
 
         public void SetOffer(PerkOffer offer, GameObject prefab, bool bigPerk)
         {
+            SetUnavailable(false);
             if (artwork != null)
             {
                 artwork.SetActive(false);

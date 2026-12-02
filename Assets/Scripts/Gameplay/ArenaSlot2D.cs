@@ -41,6 +41,7 @@ namespace FoodIsekaiZ.Gameplay
         [SerializeField, Min(0)] private int orderReward;
         [SerializeField, Min(0)] private int availableMoney;
         private bool customerTimerStarted;
+        private float moneySpawnedAt;
         private int customerGeneration;
         private Func<bool> isMoneyPresentationComplete;
         private Func<bool> isAutomaticCollectionPresentationComplete;
@@ -107,6 +108,9 @@ namespace FoodIsekaiZ.Gameplay
             customerTimerStarted && OrderTimeNormalized > 0f && OrderTimeNormalized <= warningTimeNormalized;
         public int OrderReward => orderReward;
         public int AvailableMoney => availableMoney;
+        // Seconds the current money pile has been waiting on the floor.
+        public float MoneyWaitedSeconds => customerState == CustomerSlotState.MoneyAvailable
+            ? Mathf.Max(0f, Time.time - moneySpawnedAt) : 0f;
 
         private void Awake()
         {
@@ -343,6 +347,12 @@ namespace FoodIsekaiZ.Gameplay
             return true;
         }
 
+        // Adds a tip on top of a fully served order, after every reward multiplier has been applied.
+        public void AddTip(int amount)
+        {
+            if (customerState == CustomerSlotState.Eating) orderReward += Mathf.Max(0, amount);
+        }
+
         public bool AdvanceStateTimer(float deltaTime)
         {
             if (IsSpecialOrder && customerState == CustomerSlotState.WaitingForFood) return false;
@@ -400,6 +410,7 @@ namespace FoodIsekaiZ.Gameplay
             IsAutomaticCollectionPending = false;
             isAutomaticCollectionPresentationComplete = null;
             availableMoney = Mathf.Max(0, amount);
+            moneySpawnedAt = Time.time;
             isMoneyPresentationComplete = null;
             customerState = CustomerSlotState.MoneyAvailable;
             stateRemainingSeconds = 0f;

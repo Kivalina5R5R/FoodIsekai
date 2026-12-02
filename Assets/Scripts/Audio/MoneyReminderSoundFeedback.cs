@@ -8,6 +8,9 @@ namespace FoodIsekaiZ.Audio
     {
         [SerializeField] private FloorAnimatedSprite[] coinPiles;
         [SerializeField] private GameSoundPlayer soundPlayer;
+        // A pile that has waited this long reminds the players more loudly.
+        [SerializeField, Min(0f)] private float urgentAfterSeconds = 12f;
+        [SerializeField, Range(0f, 12f)] private float urgentExtraGainDb = 5f;
 
         private void OnEnable()
         {
@@ -23,6 +26,7 @@ namespace FoodIsekaiZ.Audio
                 if (pile != null) pile.ReminderStarted -= PlayReminder;
         }
 
-        private void PlayReminder() => soundPlayer?.TryPlay(GameSoundCue.MoneyReminder);
+        private void PlayReminder(float waitedSeconds) => soundPlayer?.TryPlay(GameSoundCue.MoneyReminder, false, 1f,
+            waitedSeconds >= urgentAfterSeconds ? urgentExtraGainDb : 0f);
     }
 }

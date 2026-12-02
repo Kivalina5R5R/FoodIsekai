@@ -15,6 +15,11 @@ namespace FoodIsekaiZ.Display
         [SerializeField] private NpcGuidePoseBlend poseBlend;
         [SerializeField, Min(0.01f)] private float walkingSpeedCanvasMultiplier = 0.264f;
         [SerializeField, Min(0.05f)] private float arrivalStoppingSeconds = 0.28f;
+        // How long the walk takes to blend into the standing pose on arrival.
+        [SerializeField, Min(0.01f)] private float arrivalBlendSeconds = 0.6f;
+        // How long before she stops that blend begins. Keep it shorter than the blend, so she never
+        // slides in her standing pose. Zero waits until she has stopped.
+        [SerializeField, Min(0f)] private float arrivalBlendLeadSeconds = 0.4f;
         [SerializeField, Min(0f)] private float walkingBobHeight = 12f;
         [SerializeField, Min(0.1f)] private float walkingBobFrequency = 2.2f;
         // Footsteps play each time the walking bob lands; the clips alternate between feet.
@@ -31,6 +36,7 @@ namespace FoodIsekaiZ.Display
         private Coroutine entrance;
         private Vector2 groundedPosition;
         private float speed;
+        private float arrivalBlendElapsed;
         private RectTransform dialogueRect;
         private Vector3 dialogueScale;
         private GameObject introDialogue;
@@ -245,6 +251,7 @@ namespace FoodIsekaiZ.Display
             float stopSeconds = stopDistance * 2f / speed;
             float duration = cruiseSeconds + stopSeconds;
             float elapsed = 0f;
+            arrivalBlendElapsed = 0f;
             rect.anchoredPosition = start;
             // The entrance comes to rest on the walk frame closest to the standing pose, so the fade
             // into the standing pose does not start from a wide stride. Bob, frames and footsteps all
@@ -279,6 +286,13 @@ namespace FoodIsekaiZ.Display
                 rect.anchoredPosition = groundedPosition + Vector2.up * bob;
                 // The walk frames follow the same steps as the bob, so each foot lands with its footstep.
                 if (poseBlend != null) poseBlend.SetWalkSteps(phase / (Mathf.PI * 2f));
+                // Nearly there: blend into the standing pose while the last steps still play. If the
+                // standing clip is not ready yet, the blend waits for it, after the stop if need be.
+                if (!exiting && poseBlend != null && duration - elapsed < arrivalBlendLeadSeconds &&
+                    (arrivalBlendElapsed > 0f || poseBlend.IsStandingVideoReady))
+                {
+                    AdvanceArrivalBlend();
+                }
                 if (exiting && HasClearedCanvas())
                 {
                     FinishExit();
@@ -302,7 +316,12 @@ namespace FoodIsekaiZ.Display
                 yield break;
             }
             yield return WaitForStandingVideo();
-            yield return BlendPose(0f);
+            // Finish changing pose at the grounded position before starting the next action.
+            while (poseBlend != null && poseBlend.WalkingWeight > 0f)
+            {
+                AdvanceArrivalBlend();
+                yield return null;
+            }
             if (breathing != null) breathing.BeginIdle();
             // Let the standing video play at least one visible frame before the dialogue opens.
             yield return null;
@@ -406,22 +425,12 @@ namespace FoodIsekaiZ.Display
             }
         }
 
-        // Finish changing pose at the grounded position before starting the next action.
-        private IEnumerator BlendPose(float targetWeight)
+        // Moves the arrival blend on by one frame, from the walk to the standing pose.
+        private void AdvanceArrivalBlend()
         {
-            if (poseBlend == null) yield break;
-            float from = poseBlend.WalkingWeight;
-            if (Mathf.Approximately(from, targetWeight)) yield break;
-            float elapsed = 0f;
-            float duration = poseBlend.FadeSeconds;
-            while (elapsed < duration)
-            {
-                elapsed += Time.unscaledDeltaTime;
-                float progress = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
-                poseBlend.SetWalkingWeight(Mathf.Lerp(from, targetWeight, progress));
-                yield return null;
-            }
-            poseBlend.SetWalkingWeight(targetWeight);
+            arrivalBlendElapsed += Time.unscaledDeltaTime;
+            float progress = Mathf.Clamp01(arrivalBlendElapsed / Mathf.Max(0.01f, arrivalBlendSeconds));
+            poseBlend.SetWalkingWeight(1f - Mathf.SmoothStep(0f, 1f, progress));
         }
 
         private IEnumerator AnimateDialogue(bool show)

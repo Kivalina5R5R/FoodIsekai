@@ -247,34 +247,7 @@ namespace FoodIsekaiZ.Display.Editor
                 game.Perks.Reset();
                 Buy(game, "Perk_Big_Bank");
                 VerifyAutomaticMoneyVisual(preview, results);
-                int automaticCollectionBursts = 0;
-                game.CustomerMoneyAutomaticallyCollected += (paidSlot, amount) =>
-                {
-                    CheckQuiet(paidSlot.CustomerState == CustomerSlotState.Empty && amount == 10,
-                        "The Bank burst must follow removal of the money pile.");
-                    automaticCollectionBursts++;
-                };
-                teamBefore = game.TeamScore;
-                Tick(game, 10);
-                Tick(game, 10);
-                Check(customer.CustomerState == CustomerSlotState.MoneyAvailable &&
-                    customer.IsAutomaticCollectionPending && game.TotalBankedMoney == 0,
-                    "Bank leaves the reward visible before collecting.", results);
-                Set(customer, "automaticCollectionReadyAt", Time.time - 1f);
-                Invoke(game, "TickCompletedCustomerMoney");
-                Check(game.TotalBankedMoney == 0, "Bank cannot collect during its spawn frame.", results);
-                Set(customer, "automaticCollectionSpawnFrame", Time.frameCount - 1);
-                customer.WaitForAutomaticCollectionPresentation(() => false);
-                Invoke(game, "TickCompletedCustomerMoney");
-                Check(game.TotalBankedMoney == 0, "Bank waits for the money animation to finish.", results);
-                customer.WaitForAutomaticCollectionPresentation(() => true);
-                Invoke(game, "TickCompletedCustomerMoney");
-                Invoke(game, "TickCompletedCustomerMoney");
-                Check(automaticCollectionBursts == 1,
-                    "Bank emits one gold burst after the money pile disappears.", results);
-                Check(game.TotalBankedMoney == 10 && game.TeamScore == teamBefore + 5 &&
-                    customer.CustomerState == CustomerSlotState.Empty && game.GetPlayerScore(1) == playerBefore,
-                    "Bank deposits once, grants the team deposit score, and releases the customer slot.", results);
+                VerifyQuickServiceTip(game, customer, player, results);
 
                 game.Perks.Reset();
                 Buy(game, "Perk_Small_Cross");
@@ -471,6 +444,52 @@ namespace FoodIsekaiZ.Display.Editor
             }
             Set(game, "currentWaveIndex", -1);
             Check(true, "1,200 generated orders use unique menus, meal count limits, twenty-second waits and correct money ranges with/without Pairs.", results);
+        }
+
+        private static void VerifyQuickServiceTip(FoodIsekaiZGameManager game, ArenaSlot2D customer,
+            FoodIsekaiZPlayerState player, List<string> results)
+        {
+            // One dish with exactly half the bar left earns nothing; a moment earlier earns the tip.
+            player.TryDiscardHeldFood();
+            foreach (bool inTime in new[] { false, true })
+            {
+                customer.ConfigureCustomer(FoodType.Food1, 20, 10);
+                customer.StartCustomerTimer();
+                customer.AdvanceStateTimer(inTime ? 9.5f : 10f);
+                player.TryPickFood(FoodType.Food1);
+                game.TryInteract(player, customer);
+                Check(customer.CustomerState == CustomerSlotState.Eating && customer.OrderReward == (inTime ? 30 : 10),
+                    inTime ? "Keep the Change adds 20 coins above half the wait bar." :
+                        "Keep the Change pays nothing at half the wait bar.", results);
+            }
+
+            // The first dish gives five seconds back, so a two-dish order may finish after its first ten seconds.
+            customer.ConfigureCustomer(FoodType.Food1, 20, 25, FoodType.Food2);
+            customer.StartCustomerTimer();
+            customer.AdvanceStateTimer(8f);
+            player.TryPickFood(FoodType.Food1);
+            game.TryInteract(player, customer);
+            customer.AdvanceStateTimer(5f);
+            player.TryPickFood(FoodType.Food2);
+            game.TryInteract(player, customer);
+            Check(customer.OrderReward == 45, "A two-dish order is tipped once, not once per dish.", results);
+
+            // Stepping on the pile banks it at once, keeps the plate and frees the table.
+            Tick(game, 10);
+            Tick(game, 10);
+            Check(customer.CustomerState == CustomerSlotState.MoneyAvailable && !customer.IsAutomaticCollectionPending,
+                "The pile waits for a player and never collects itself.", results);
+            player.TryPickFood(FoodType.Food3);
+            int bankBefore = game.TotalBankedMoney;
+            int teamBefore = game.TeamScore;
+            int playerBefore = game.GetPlayerScore(1);
+            Check(game.TryInteract(player, customer) && game.TotalBankedMoney == bankBefore + 45 &&
+                game.TeamScore == teamBefore + 5 && game.GetPlayerScore(1) == playerBefore + 5,
+                "One step banks the whole pile and scores five for the player and the team.", results);
+            Check(player.HasFood(FoodType.Food3) && player.CarriedMoney == 0 &&
+                customer.CustomerState == CustomerSlotState.Empty,
+                "Collecting keeps the held plate, leaves no carried coins and frees the table.", results);
+            player.TryDiscardHeldFood();
         }
 
         private static void VerifyAutomaticMoneyVisual(Scene scene, List<string> results)

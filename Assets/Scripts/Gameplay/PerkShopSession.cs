@@ -100,6 +100,23 @@ namespace FoodIsekaiZ.Gameplay
             !IsPurchased(index) && wallet.Balance >= offers[index].Price &&
             (progression == null || progression.CanPurchase(offers[index].Id));
 
+        // An offer still for sale that only the team's balance rules out.
+        public bool IsShortOfCoins(int index) => !IsLocked && index >= 0 && index < offers.Count &&
+            !IsPurchased(index) && wallet.Balance < offers[index].Price;
+
+        public bool HasAffordableOffer
+        {
+            get
+            {
+                for (int i = 0; i < offers.Count; i++)
+                    if (CanBuy(i)) return true;
+                return false;
+            }
+        }
+
+        // False once every pick this shop allows has been made.
+        public bool HasUnboughtOffer => !IsLocked && purchasedOffers.Count < offers.Count;
+
         public bool TryBuy(int index, int playerId)
         {
             if (playerId <= 0 || !CanBuy(index)) return false;

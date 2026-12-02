@@ -87,8 +87,24 @@ namespace Fortal.Arena
         public static string LabelForTag(int tag, string fallback) { var name = NameForTag(tag); return name.Length > 0 ? name : fallback; }
 
         public static bool TryGetByTag(int tag, out Player player) { return byTag.TryGetValue(tag, out player); }
-        /// <summary>The customer's name for a UWB tag, "" when that tag is not on the admin's list.</summary>
-        public static string NameForTag(int tag) { Player p; return byTag.TryGetValue(tag, out p) ? p.name ?? "" : ""; }
+        // The customer's name to draw for a UWB tag, without emoji (the game fonts draw those as squares). A name
+        // that is only emoji becomes "Player1", "Player2", ... by slot. "" when the tag is not on the admin's list, or when
+        // such a name has no slot yet. Player.name keeps the name as typed, because guests
+        // without a Fortal ID are told apart by it and the Launcher gets it back in the report.
+        public static string NameForTag(int tag)
+        {
+            Player p;
+            if (!byTag.TryGetValue(tag, out p)) return "";
+            var name = PlayerNameText.WithoutEmoji(p.name);
+            return name.Length > 0 ? name : NumberedName(tag);
+        }
+
+        // "Player1" for the tag in slot 0, "Player2" for slot 1, ... "" while the tag has no slot yet.
+        static string NumberedName(int tag)
+        {
+            int slot = Array.IndexOf(seats, tag);
+            return slot >= 0 ? "Player" + (slot + 1) : "";
+        }
         /// <summary>The customer's name for a player slot (0 = player 1), after SetSeats. "" = unknown.</summary>
         public static string NameForSlot(int slot) { return slot >= 0 && slot < seats.Length ? NameForTag(seats[slot]) : ""; }
 

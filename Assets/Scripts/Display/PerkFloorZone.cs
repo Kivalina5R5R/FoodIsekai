@@ -10,6 +10,7 @@ namespace FoodIsekaiZ.Display
         [SerializeField] private TMP_Text statusText;
         [SerializeField] private ReadyConfirmationGauge progress;
         private PerkCardAnimation presentation;
+        private PerkUnavailableLook unavailableLook;
         private bool purchased;
         public bool HasRevealed => !gameObject.activeInHierarchy || presentation == null || presentation.HasRevealed;
         public bool IsHidden => !gameObject.activeInHierarchy || presentation == null || presentation.IsHidden;
@@ -26,6 +27,13 @@ namespace FoodIsekaiZ.Display
         public void SetOccupied(bool value)
         {
             if (presentation != null) presentation.SetOccupied(value);
+        }
+
+        // Fades the tile and shows its tag while the team cannot afford it.
+        public void SetUnavailable(bool value)
+        {
+            if (unavailableLook == null) unavailableLook = GetComponent<PerkUnavailableLook>();
+            if (unavailableLook != null) unavailableLook.Show(value);
         }
 
         // Warns a player standing here that the team cannot afford this card.

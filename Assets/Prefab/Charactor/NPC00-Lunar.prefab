@@ -186,7 +186,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -32.000328, y: -727.9998}
+  m_AnchoredPosition: {x: -118.00033, y: -727.9998}
   m_SizeDelta: {x: 202.74, y: 190.676}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6487880569844675731
@@ -244,8 +244,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 13
+  m_fontSizeBase: 13
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -306,11 +306,11 @@ MonoBehaviour:
   thai: "\u0E40\u0E01\u0E47\u0E1A\u0E44\u0E27\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E04\u0E30\u0E41\u0E19\u0E19\u0E42\u0E1A\u0E19\u0E31\u0E2A\n\u0E15\u0E2D\u0E19\u0E08\u0E1A\u0E44\u0E14\u0E49\u0E19\u0E30!"
   englishFont: {fileID: 11400000, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}
   thaiFont: {fileID: 11400000, guid: be18c2e6e13ba8e4896d9ceabde6c14c, type: 2}
-  thaiSizeScale: 1.25
-  thaiCharacterSpacing: 6
+  thaiSizeScale: 1.18
+  thaiCharacterSpacing: 2
   thaiBold: 0
-  thaiOffset: {x: 0, y: 0}
-  thaiLineSpacing: 12
+  thaiLineSpacing: 0
+  thaiOffset: {x: 0, y: -60}
 --- !u!1 &2420752895107431731
 GameObject:
   m_ObjectHideFlags: 0
@@ -613,7 +613,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -6, y: -217}
+  m_AnchoredPosition: {x: -92, y: -217}
   m_SizeDelta: {x: 243.887, y: 190.676}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7511955182420513301
@@ -677,8 +677,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 13
+  m_fontSizeBase: 13
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -745,11 +745,11 @@ MonoBehaviour:
   thai: "\u0E01\u0E48\u0E2D\u0E19\u0E40\u0E1B\u0E34\u0E14\u0E23\u0E49\u0E32\u0E19\n\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E1E\u0E34\u0E40\u0E28\u0E29\n\u0E43\u0E2B\u0E49\u0E07\u0E32\u0E19\u0E43\u0E19\u0E04\u0E23\u0E31\u0E27\u0E07\u0E48\u0E32\u0E22\u0E02\u0E36\u0E49\u0E19\u0E2A\u0E31\u0E01\u0E2B\u0E19\u0E48\u0E2D\u0E22!"
   englishFont: {fileID: 11400000, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}
   thaiFont: {fileID: 11400000, guid: be18c2e6e13ba8e4896d9ceabde6c14c, type: 2}
-  thaiSizeScale: 1.25
-  thaiCharacterSpacing: 6
+  thaiSizeScale: 1.18
+  thaiCharacterSpacing: 2
   thaiBold: 0
+  thaiLineSpacing: 0
   thaiOffset: {x: 0, y: 0}
-  thaiLineSpacing: 12
 --- !u!1 &3215290763822658360
 GameObject:
   m_ObjectHideFlags: 0
@@ -1573,7 +1573,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -34, y: 250}
+  m_AnchoredPosition: {x: -34, y: 337}
   m_SizeDelta: {x: 210, y: 26}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8683872895982629551
@@ -1631,8 +1631,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 17
-  m_fontSizeBase: 17
+  m_fontSize: 23
+  m_fontSizeBase: 23
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 17
@@ -1693,9 +1693,10 @@ MonoBehaviour:
   thai: "\u0E2A\u0E27\u0E31\u0E2A\u0E14\u0E35! \u0E09\u0E31\u0E19\u0E25\u0E39\u0E19\u0E48\u0E32"
   englishFont: {fileID: 11400000, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}
   thaiFont: {fileID: 11400000, guid: be18c2e6e13ba8e4896d9ceabde6c14c, type: 2}
-  thaiSizeScale: 1.15
+  thaiSizeScale: 1.3
   thaiCharacterSpacing: 6
   thaiBold: 0
+  thaiLineSpacing: 0
   thaiOffset: {x: 0, y: 0}
 --- !u!1 &7166787454614072137
 GameObject:
@@ -1976,7 +1977,13 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Head Chef of the\nAnotherworld Restaurant"
+  m_text: '<size=110%> </size>
+
+    <size=130%>Head Chef
+
+    of the Anotherworld
+
+    Restaurant</size>'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}
   m_sharedMaterial: {fileID: -7075264514926555091, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}
@@ -2061,15 +2068,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FoodIsekaiZ.Localization.LocalizedText
   target: {fileID: 2393140535618404833}
-  english: "Head Chef of the\nAnotherworld Restaurant"
-  thai: "\u0e2b\u0e31\u0e27\u0e2b\u0e19\u0e49\u0e32\u0e40\u0e0a\u0e1f\u0e1b\u0e23\u0e30\u0e08\u0e33\n\u0e23\u0e49\u0e32\u0e19\u0e2d\u0e32\u0e2b\u0e32\u0e23\u0e15\u0e48\u0e32\u0e07\u0e42\u0e25\u0e01"
+  english: '<size=110%> </size>
+
+    <size=130%>Head Chef
+
+    of the Anotherworld
+
+    Restaurant</size>'
+  thai: "<size=90%> </size>\n<size=150%>\u0E2B\u0E31\u0E27\u0E2B\u0E19\u0E49\u0E32\u0E40\u0E0A\u0E1F\u0E1B\u0E23\u0E30\u0E08\u0E33\n\u0E23\u0E49\u0E32\u0E19\u0E2D\u0E32\u0E2B\u0E32\u0E23\u0E15\u0E48\u0E32\u0E07\u0E42\u0E25\u0E01</size>"
   englishFont: {fileID: 11400000, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}
   thaiFont: {fileID: 11400000, guid: be18c2e6e13ba8e4896d9ceabde6c14c, type: 2}
   thaiSizeScale: 1.25
   thaiCharacterSpacing: 6
   thaiBold: 0
-  thaiOffset: {x: 0, y: 0}
   thaiLineSpacing: 6
+  thaiOffset: {x: 0, y: 0}
 --- !u!1 &9062672850807631483
 GameObject:
   m_ObjectHideFlags: 0
@@ -2276,8 +2289,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FoodIsekaiZ.Display.GuideFollowUpLine
   heading: {fileID: 6604252711282290402}
   body: {fileID: 9200000000000000002}
-  english: "I\u2019ll show you how to\nserve the food!\n\nFirst, stand on the\nnumbered spot,\nthen just run!"
-  thai: "<voffset=0.6em>\u0e40\u0e14\u0e35\u0e4b\u0e22\u0e27\u0e09\u0e31\u0e19\u0e08\u0e30\u0e1a\u0e2d\u0e01\n\u0e27\u0e34\u0e18\u0e35\u0e40\u0e2a\u0e34\u0e23\u0e4c\u0e1f\u0e2d\u0e32\u0e2b\u0e32\u0e23\u0e43\u0e2b\u0e49\u0e40\u0e2d\u0e07!\n<size=40%> </size>\n\u0e43\u0e2b\u0e49\u0e04\u0e38\u0e13\u0e44\u0e1b\u0e22\u0e37\u0e19\u0e15\u0e23\u0e07\u0e08\u0e38\u0e14\n\u0e17\u0e35\u0e48\u0e21\u0e35\u0e15\u0e31\u0e27\u0e40\u0e25\u0e02\u0e01\u0e33\u0e01\u0e31\u0e1a\u0e40\u0e2d\u0e32\u0e44\u0e27\u0e49\n\u0e08\u0e32\u0e01\u0e19\u0e31\u0e49\u0e19\u0e01\u0e47\u0e27\u0e34\u0e48\u0e07\u0e44\u0e14\u0e49\u0e40\u0e25\u0e22!</voffset>"
+  english: "I\u2019ll show you how to\nserve the food!\n\nFirst, stand on the\nnumbered
+    spot,\nthen just run!"
+  thai: "\u0E40\u0E14\u0E35\u0E4B\u0E22\u0E27\u0E09\u0E31\u0E19\u0E08\u0E30\u0E1A\u0E2D\u0E01\n\u0E27\u0E34\u0E18\u0E35\u0E40\u0E2A\u0E34\u0E23\u0E4C\u0E1F\u0E2D\u0E32\u0E2B\u0E32\u0E23\u0E43\u0E2B\u0E49\u0E40\u0E2D\u0E07!\n<size=40%>
+    </size>\n\u0E43\u0E2B\u0E49\u0E04\u0E38\u0E13\u0E44\u0E1B\u0E22\u0E37\u0E19\u0E15\u0E23\u0E07\u0E08\u0E38\u0E14\n\u0E17\u0E35\u0E48\u0E21\u0E35\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02\u0E01\u0E33\u0E01\u0E31\u0E1A\u0E40\u0E2D\u0E32\u0E44\u0E27\u0E49\n\u0E08\u0E32\u0E01\u0E19\u0E31\u0E49\u0E19\u0E01\u0E47\u0E27\u0E34\u0E48\u0E07\u0E44\u0E14\u0E49\u0E40\u0E25\u0E22!\n<size=75%>
+    </size>"
   englishVoice: {fileID: 0}
   thaiVoice: {fileID: 0}
 --- !u!1 &9152435886489037694

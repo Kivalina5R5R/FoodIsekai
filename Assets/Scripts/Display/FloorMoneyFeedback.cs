@@ -46,7 +46,7 @@ namespace FoodIsekaiZ.Display
                 coinBurst?.Play(false, transform.position);
         }
 
-        // Auto Bank money flies from the customer's table into the Cashier's purse. Only the Cashier's
+        // Collected money flies from the customer's table into the Cashier's purse. Only the Cashier's
         // feedback (the one holding the purse) plays it; the table itself shows no burst.
         private void HandleAutomaticCollection(ArenaSlot2D source, int amount)
         {
@@ -58,7 +58,7 @@ namespace FoodIsekaiZ.Display
 
         private void HandleCollection(FoodIsekaiZPlayerState player, ArenaSlot2D source, int amount)
         {
-            if (source == slot && amount > 0) coinBurst?.Play(true, player.transform.position);
+            HandleAutomaticCollection(source, amount);
         }
 
         private void HandleDeposit(FoodIsekaiZPlayerState player, ArenaSlot2D bank, int amount)

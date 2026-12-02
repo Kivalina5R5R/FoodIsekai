@@ -84,7 +84,7 @@ namespace FoodIsekaiZ.Audio
         }
 
         // Pitch lets a single authored clip step through a short rising sequence; other cues play at 1.
-        public bool TryPlay(GameSoundCue cue, bool priority = false, float pitch = 1f)
+        public bool TryPlay(GameSoundCue cue, bool priority = false, float pitch = 1f, float extraGainDb = 0f)
         {
             int index = (int)cue;
             if (index >= 0 && (clips == null || index >= clips.Length || clips[index] == null))
@@ -118,7 +118,7 @@ namespace FoodIsekaiZ.Audio
             voice.pitch = Mathf.Clamp(pitch, .5f, 2f);
             activeCues[voice] = cue;
             // The launcher's effects level (Fortal Arena settings) scales the authored mix of each cue.
-            float level = Mathf.Clamp01(masterVolume) * configEffectsVolume * Mathf.Pow(10f, GetGainDb(cue) / 20f);
+            float level = Mathf.Clamp01(masterVolume) * configEffectsVolume * Mathf.Pow(10f, (GetGainDb(cue) + extraGainDb) / 20f);
             voice.PlayOneShot(clips[index], level * FortalArenaSettings.Sfx);
             return true;
         }

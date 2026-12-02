@@ -835,6 +835,7 @@ namespace FoodIsekaiZ.Display
                     float cruiseSeconds = (distanceToTarget - movementSpeed * farWalkSeconds - nearTargetDistance) /
                         movementSpeed;
                     npcAnimations[slotIndex].SteerWalkToStop(cruiseSeconds, stoppingDuration, 1f);
+                    npcAnimations[slotIndex].PrepareToStop(cruiseSeconds + stoppingDuration);
                 }
             }
 
@@ -854,6 +855,7 @@ namespace FoodIsekaiZ.Display
                 {
                     npcAnimations[slotIndex].SetWalkPace(remaining);
                     npcAnimations[slotIndex].SteerWalkToStop(0f, npcApproachDurations[slotIndex], remaining);
+                    npcAnimations[slotIndex].PrepareToStop(npcApproachDurations[slotIndex] * remaining);
                 }
                 if (progress >= 1f)
                 {

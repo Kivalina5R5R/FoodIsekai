@@ -75,8 +75,8 @@ namespace FoodIsekaiZ.Display.Editor
                 Tick(game, 30f);
                 Check(c1.CustomerState == CustomerSlotState.MoneyAvailable && c2.CustomerState == CustomerSlotState.Empty,
                     "C1 pays and C2 leaves angry.", results);
-                Check(game.TryInteract(p1, c1) && game.TryInteract(p1, bank) && game.TotalBankedMoney == 10,
-                    "P1 carries 10 coins to the bank.", results);
+                Check(game.TryInteract(p1, c1) && game.TotalBankedMoney == 10 && !game.TryInteract(p1, bank),
+                    "P1 steps on 10 coins and the Cashier has nothing left to take.", results);
                 Arrive(game, c3, "NPC09-Wolf", FoodType.Food4);
                 FinishMeal(game);
                 Check(game.CurrentMealWavePhase == MealWavePhase.Intermission, "Break 1 starts.", results);
@@ -123,6 +123,8 @@ namespace FoodIsekaiZ.Display.Editor
                 Contains(log, "| LUNCH | 1 | 0 | 0 | 10 | 10 |", results);
                 Contains(log, "| DINNER | 1 | 0 | 0 | 10 | 10 |", results);
                 Contains(log, "| **รวม** | **3** | **2** | **1** | **30** | **30** |", results);
+                Contains(log, "| BREAKFAST | 0 / 1 | 0 / 0 | 0 / 0 | 1 | 0.0 | 0.0 | 0 |", results);
+                Contains(log, "| DINNER | 0 / 0 | 0 / 1 | 0 / 0 | 0 | - | - | 1 |", results);
                 Contains(log, "| C1 | NPC03-Kwang | F1-Meat | ได้กิน | P1 |", results);
                 Contains(log, "| C2 | NPC05-Maow | F2-Seafood | โกรธออก | - | 20.0 |", results);
                 Contains(log, "| C3 | NPC09-Wolf | F4-Dessert | โกรธออก | - |", results);

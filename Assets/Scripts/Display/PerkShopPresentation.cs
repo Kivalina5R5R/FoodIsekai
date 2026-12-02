@@ -26,6 +26,9 @@ namespace FoodIsekaiZ.Display
         [SerializeField] private PerkFloorZone[] zones;
         [SerializeField] private SmallPerkPurchasePresentation smallPurchases;
         [SerializeField] private TMP_Text walletText;
+        [SerializeField] private PerkShopNotice closingNotice;
+        // How long the coin number takes to run down to the new balance after a purchase.
+        [SerializeField, Min(0.1f)] private float walletCountSeconds = 1f;
         private TMP_Text countdownText;
         // The floor coin panel animates in and out like the perk tiles, but appears with the wall cards.
         private PerkCardAnimation coinPanel;
@@ -40,6 +43,12 @@ namespace FoodIsekaiZ.Display
         private bool closing;
         private bool departureStarted;
         private bool bigShop;
+        // Set when the break ends because nothing is left to buy; its message plays before the guide leaves.
+        private bool endedEarly;
+        private bool closingNoticeShown;
+        private float displayedCoins;
+        private float coinsPerSecond;
+        private int targetCoins;
         private readonly int[] audibleCandidates = new int[4];
         // The player each card's hold belongs to. Any number of players may share a card; the hold keeps
         // counting while its player stays on, and passes to another player on the card if they step off.
@@ -101,6 +110,12 @@ namespace FoodIsekaiZ.Display
                 // Clear the previous shop's text before the floor reveals, so no stale "PURCHASED" flashes.
                 zones[i].ShowStatus(NotPurchasedText, 0f, false, false, false);
             }
+            endedEarly = false;
+            closingNoticeShown = false;
+            if (closingNotice != null) closingNotice.Hide();
+            targetCoins = gameManager.TotalBankedMoney;
+            displayedCoins = targetCoins;
+            UpdateAvailability();
             entranceStarted = false;
             selectionStarted = false;
             wallShown = false;
@@ -113,10 +128,13 @@ namespace FoodIsekaiZ.Display
             guide.gameObject.SetActive(false);
             gameManager.RegisterIntermissionGate(this);
             UpdateLabels();
+            UpdateWallet();
         }
 
         private void Update()
         {
+            // Runs while closing too, so the last purchase is still seen leaving the wallet.
+            UpdateWallet();
             if (closing || session == null || !session.IsOpen) return;
             if (!entranceStarted)
             {
@@ -155,7 +173,28 @@ namespace FoodIsekaiZ.Display
             }
             if (gameManager.MealPhaseRemainingSeconds <= 0f) return;
             UpdateSelection();
+            UpdateAvailability();
             UpdateLabels();
+            EndWhenNothingIsLeft();
+        }
+
+        private void UpdateAvailability()
+        {
+            for (int i = 0; i < slots.Length; i++)
+            {
+                bool unavailable = session.IsShortOfCoins(i);
+                slots[i].SetUnavailable(unavailable);
+                zones[i].SetUnavailable(unavailable);
+            }
+        }
+
+        // The other cards leave at once. TryFinish then lets any purchase animation end, shows the closing
+        // line and sends the guide out before the next meal begins.
+        private void EndWhenNothingIsLeft()
+        {
+            if (!CanCountDown || session.HasAffordableOffer) return;
+            endedEarly = true;
+            gameManager.EndIntermissionEarly();
         }
 
         private void UpdateSelection()
@@ -206,15 +245,13 @@ namespace FoodIsekaiZ.Display
                         zones[i].PlayPurchaseBurst(bigShop);
                         // Both tiers share the purchase animation and sounds; Big plays it in rainbow.
                         if (smallPurchases != null) smallPurchases.Play(slots[i], bigShop);
-                        // A Big shop allows one pick: the break ends, the other cards leave and the guide walks out
-                        // once the purchase animation finishes, then the next meal begins.
-                        if (bigShop) gameManager.EndIntermissionEarly();
                     }
                     holds[i].Reset();
                 }
                 bool bought = session.IsPurchased(i);
                 zones[i].SetOccupied(canBuy && occupants > 0 && !bought);
-                string status = bought ? PurchasedText : NotPurchasedText;
+                // The "not enough coins" tag takes the place of the status line.
+                string status = bought ? PurchasedText : session.IsShortOfCoins(i) ? string.Empty : NotPurchasedText;
                 bool showGauge = occupants > 0 && CanCountDown && session.CanBuy(i);
                 zones[i].ShowStatus(status, holds[i].Progress, bought, false, showGauge);
             }
@@ -222,10 +259,36 @@ namespace FoodIsekaiZ.Display
 
         private void UpdateLabels()
         {
-            // The floor coin panel shows the team's coins as a number only.
-            if (walletText != null) walletText.text = gameManager.TotalBankedMoney.ToString();
             if (countdownText != null)
                 countdownText.text = $"{Mathf.Max(0, Mathf.CeilToInt(gameManager.MealPhaseRemainingSeconds)):00}";
+        }
+
+        // The coin panel shows the team's coins as a number only, counting towards each new balance.
+        private void UpdateWallet()
+        {
+            int balance = gameManager.TotalBankedMoney;
+            if (balance != targetCoins)
+            {
+                targetCoins = balance;
+                coinsPerSecond = Mathf.Abs(targetCoins - displayedCoins) / Mathf.Max(0.1f, walletCountSeconds);
+            }
+            displayedCoins = Mathf.MoveTowards(displayedCoins, targetCoins, coinsPerSecond * Time.unscaledDeltaTime);
+            if (walletText == null) return;
+            string text = Mathf.RoundToInt(displayedCoins).ToString();
+            if (walletText.text != text) walletText.text = text;
+        }
+
+        // The closing line waits for the purchase animation, which covers the wall.
+        private bool IsClosingNoticeDone()
+        {
+            if (!endedEarly || closingNotice == null) return true;
+            if (!closingNoticeShown)
+            {
+                if (smallPurchases != null && smallPurchases.IsPlaying) return false;
+                closingNoticeShown = true;
+                closingNotice.Show(session.HasUnboughtOffer);
+            }
+            return closingNotice.HasFinished;
         }
 
         public bool TryFinish()
@@ -236,9 +299,11 @@ namespace FoodIsekaiZ.Display
                 session?.Close();
                 foreach (PerkCardSlot slot in slots) slot.Hide();
                 foreach (PerkFloorZone zone in zones) zone.Hide();
-                if (coinPanel != null) coinPanel.Hide();
                 if (countdownText != null) countdownText.text = "00";
             }
+            if (!IsClosingNoticeDone()) return false;
+            // The coins stay on the wall until the closing line has been read.
+            if (coinPanel != null) coinPanel.Hide();
             foreach (PerkCardSlot slot in slots)
                 if (!slot.IsHidden) return false;
             foreach (PerkFloorZone zone in zones)
@@ -251,6 +316,7 @@ namespace FoodIsekaiZ.Display
                 offersRoot.SetActive(false);
                 floorRoot.SetActive(false);
                 SetCoinPanelActive(false);
+                if (closingNotice != null) closingNotice.Hide();
                 if (entranceStarted && guide != null) guide.WalkOut(guideStart.anchoredPosition);
             }
             return !entranceStarted || guide == null || guide.HasExited || !guide.gameObject.activeInHierarchy;
@@ -259,9 +325,14 @@ namespace FoodIsekaiZ.Display
         private void OnDisable()
         {
             session?.Close();
+            // The minigame choice shares these tiles, so never leave them faded.
+            if (zones != null)
+                foreach (PerkFloorZone zone in zones)
+                    if (zone != null) zone.SetUnavailable(false);
             gameManager?.ReleaseIntermissionGate(this);
             if (floorRoot != null) floorRoot.SetActive(false);
             SetCoinPanelActive(false);
+            if (closingNotice != null) closingNotice.Hide();
             if (guide != null) guide.gameObject.SetActive(false);
         }
 

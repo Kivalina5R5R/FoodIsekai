@@ -177,15 +177,18 @@ namespace FoodIsekaiZ.Display
 
         private void ApplyWeight()
         {
-            float standingWeight = 1f - WalkingWeight;
+            // Two half-clear pictures on top of each other let the background through, so both stay
+            // more solid than a straight fade in the middle of the blend and her body keeps its weight.
+            float standingOpacity = Mathf.Sin((1f - WalkingWeight) * Mathf.PI * 0.5f);
+            float walkingOpacity = Mathf.Sin(WalkingWeight * Mathf.PI * 0.5f);
             bool videoReady = standingVideo != null && standingVideo.isPlaying && standingVideo.frame >= 0;
-            if (standingImage != null) standingImage.canvasRenderer.SetAlpha(videoReady ? 0f : standingWeight);
+            if (standingImage != null) standingImage.canvasRenderer.SetAlpha(videoReady ? 0f : standingOpacity);
             if (standingVideoImage != null)
             {
                 standingVideoImage.enabled = videoReady;
-                standingVideoImage.canvasRenderer.SetAlpha(standingWeight);
+                standingVideoImage.canvasRenderer.SetAlpha(standingOpacity);
             }
-            if (walkingImage != null) walkingImage.canvasRenderer.SetAlpha(WalkingWeight);
+            if (walkingImage != null) walkingImage.canvasRenderer.SetAlpha(walkingOpacity);
         }
 
         private void EnsureStandingVideo()

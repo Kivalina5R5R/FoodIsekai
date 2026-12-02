@@ -13,6 +13,8 @@ namespace FoodIsekaiZ.Gameplay
     {
         private const int CustomerSlotCapacity = 6;
         private const int MaximumConsecutiveSameFoodOrders = 2;
+        // A quick-service tip needs more than this share of the wait bar left when the last dish arrives.
+        private const float QuickServiceBarThreshold = 0.5f;
 
         [Serializable]
         private sealed class PlayerScoreRecord
@@ -295,10 +297,13 @@ namespace FoodIsekaiZ.Gameplay
         public string NextWaveName => GetWaveDisplayName(currentWaveIndex + 1);
 
         public event Action<FoodIsekaiZPlayerState, ArenaSlot2D, int> PlayerMoneyCollected;
-        // Raised when a positive money pile cannot fit in this player's wallet.
+        // Was raised when a money pile could not fit in a player's wallet. Coins now go straight to the team,
+        // so nothing raises it; it stays with the rest of the old carrying code until that is removed.
+#pragma warning disable CS0067
         public event Action<FoodIsekaiZPlayerState, ArenaSlot2D> PlayerMoneyCollectionBlocked;
+#pragma warning restore CS0067
         public event Action<int, int> PlayerMoneyDeposited;
-        // Includes both manual deliveries and automatic deposits during the break.
+        // Includes piles collected by players and the settlement at the break.
         public event Action<int> BankedMoneyChanged;
         // Carries both transaction endpoints for directional bank feedback.
         public event Action<FoodIsekaiZPlayerState, ArenaSlot2D, int> PlayerMoneyDelivered;
@@ -1139,7 +1144,7 @@ namespace FoodIsekaiZ.Gameplay
             }
 
             int reward = slot.OrderReward;
-            slot.SpawnMoney(reward, perks.HasEffect(PerkEffect.AutomaticBank));
+            slot.SpawnMoney(reward);
             PlayerSessionLog.RecordCustomerPayment(reward);
             CustomerMoneySpawned?.Invoke(slot, reward);
         }
@@ -1163,16 +1168,24 @@ namespace FoodIsekaiZ.Gameplay
             while (slot.AcceptsFood(FoodType.Food5))
             {
                 float waited = slot.WaitedSeconds;
+                float waitBar = slot.OrderTimeNormalized;
                 if (!slot.TryServeFood(FoodType.Food5, EffectiveEatingSeconds)) break;
                 AddTeamOnlyScore(GetServeScore(FoodType.Food5, slot));
                 PlayerSessionLog.RecordDishServed(0, FoodType.Food5);
-                if (slot.CustomerState == CustomerSlotState.Eating)
-                {
-                    servedOrderCount++;
-                    PlayerSessionLog.RecordCustomerServed(slot, 0, waited);
-                }
+                if (slot.CustomerState == CustomerSlotState.Eating) CompleteServedOrder(slot, 0, waited, waitBar);
                 FoodServed?.Invoke(null, slot);
             }
+        }
+
+        // The wait bar must be read before the last dish is accepted: that dish adds its own five seconds
+        // and then hands the timer over to eating.
+        private void CompleteServedOrder(ArenaSlot2D slot, int playerId, float waited, float waitBarBeforeLastDish)
+        {
+            servedOrderCount++;
+            int tip = waitBarBeforeLastDish > QuickServiceBarThreshold
+                ? (int)perks.GetAmount(PerkEffect.QuickServiceTip, 0) : 0;
+            slot.AddTip(tip);
+            PlayerSessionLog.RecordCustomerServed(slot, playerId, waited, tip > 0);
         }
 
         private void ApplyEscapedCustomerPenalty()
@@ -1208,15 +1221,13 @@ namespace FoodIsekaiZ.Gameplay
                 for (int i = player.HeldFoods.Count - 1; i >= 0; i--)
                 {
                     FoodType food = player.HeldFoods[i];
+                    float waitBar = slot.OrderTimeNormalized;
                     if (!slot.TryServeFood(food, EffectiveEatingSeconds)) continue;
                     player.TryConsumeFood(food);
                     AddPlayerAndTeamScore(player.PlayerId, GetServeScore(food, slot));
                     PlayerSessionLog.RecordDishServed(player.PlayerId, food);
                     if (slot.CustomerState == CustomerSlotState.Eating)
-                    {
-                        servedOrderCount++;
-                        PlayerSessionLog.RecordCustomerServed(slot, player.PlayerId, waited);
-                    }
+                        CompleteServedOrder(slot, player.PlayerId, waited, waitBar);
                     FoodServed?.Invoke(player, slot);
                     delivered = true;
                 }
@@ -1228,19 +1239,11 @@ namespace FoodIsekaiZ.Gameplay
                 return false;
             }
 
-            // Reserve the entire pile in the wallet before clearing it from the floor.
-            // A full wallet leaves the money and customer slot available for another player.
-            if (!player.TryAddMoney(slot.AvailableMoney))
-            {
-                if (slot.AvailableMoney > 0)
-                {
-                    PlayerMoneyCollectionBlocked?.Invoke(player, slot);
-                }
-                return false;
-            }
-
-            int collected = slot.AvailableMoney;
-            slot.CollectMoney();
+            // The whole pile goes straight into the team wallet, so the player's plate is never touched.
+            if (slot.AvailableMoney <= 0) return false;
+            PlayerSessionLog.RecordMoneyPileCollected(slot.MoneyWaitedSeconds);
+            int collected = slot.CollectMoney();
+            CreditMoneyDeposit(player.PlayerId, collected);
             PlayerMoneyCollected?.Invoke(player, slot, collected);
             ScheduleCustomer(IndexOfCustomerSlot(slot));
             return true;
@@ -1280,6 +1283,7 @@ namespace FoodIsekaiZ.Gameplay
                     continue;
                 }
                 if (slot == null || slot.CustomerState != CustomerSlotState.MoneyAvailable) continue;
+                PlayerSessionLog.RecordMoneyPileLeft();
                 CreditMoneyDeposit(0, slot.CollectMoney());
             }
         }
