@@ -52,6 +52,9 @@ namespace FoodIsekaiZ.Display
             new System.Collections.Generic.Dictionary<AudioSource, float>();
         // A voice line that is cut short fades out over this time; it finishes before the bubble closes.
         private const float VoiceFadeSeconds = 0.3f;
+        // The speech bubble closes with a small swell, then shrinks away.
+        public const float DialogueSwellSeconds = 0.12f;
+        public const float DialogueShrinkSeconds = 0.2f;
 
         public bool HasExited { get; private set; }
         public bool HasOpenedDialogue { get; private set; }
@@ -456,8 +459,8 @@ namespace FoodIsekaiZ.Display
             }
             Vector3 from = dialogueRect.localScale;
             Vector3 peak = dialogueScale * 1.12f;
-            yield return ScaleDialogue(from, peak, show ? 0.22f : 0.12f);
-            yield return ScaleDialogue(peak, show ? dialogueScale : Vector3.zero, show ? 0.16f : 0.2f);
+            yield return ScaleDialogue(from, peak, show ? 0.22f : DialogueSwellSeconds);
+            yield return ScaleDialogue(peak, show ? dialogueScale : Vector3.zero, show ? 0.16f : DialogueShrinkSeconds);
             if (!show)
             {
                 dialogue.SetActive(false);

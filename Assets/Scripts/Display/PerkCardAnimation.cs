@@ -78,12 +78,17 @@ namespace FoodIsekaiZ.Display
             leaveAge = 0f;
         }
 
-        public void Hide()
+        public void Hide() => Hide(.35f, .58f);
+
+        // Leaves with the same timing as the guide's speech bubble, so both close together.
+        public void HideWithDialogue() => Hide(NpcGuidePresentation.DialogueSwellSeconds, NpcGuidePresentation.DialogueShrinkSeconds);
+
+        private void Hide(float swellSeconds, float shrinkSeconds)
         {
             if (hiding || !isActiveAndEnabled) return;
             hiding = true;
             if (motion != null) StopCoroutine(motion);
-            motion = StartCoroutine(Conceal());
+            motion = StartCoroutine(Conceal(swellSeconds, shrinkSeconds));
         }
 
         private void LateUpdate()
@@ -133,11 +138,11 @@ namespace FoodIsekaiZ.Display
             return t * t * (3f - 2f * t);
         }
 
-        private IEnumerator Conceal()
+        private IEnumerator Conceal(float swellSeconds, float shrinkSeconds)
         {
             if (sparkles != null) sparkles.StopEmitting();
-            yield return ScaleTo(1.08f, .35f);
-            yield return ScaleTo(0f, .58f);
+            yield return ScaleTo(1.08f, swellSeconds);
+            yield return ScaleTo(0f, shrinkSeconds);
             if (vanishParticles != null)
             {
                 vanishParticles.Play();

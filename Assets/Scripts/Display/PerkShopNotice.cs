@@ -7,20 +7,22 @@ namespace FoodIsekaiZ.Display
     public sealed class PerkShopNotice : MonoBehaviour
     {
         [SerializeField] private LocalizedText message;
+        [SerializeField] private NoticeBandAnimation bandAnimation;
+        // Reading time while the band is fully open; its entrance and exit play on top of this.
         [SerializeField, Min(0.1f)] private float showSeconds = 2f;
-        private float shownAt;
 
-        public bool HasFinished => Time.unscaledTime - shownAt >= showSeconds;
+        // The reading time is over and the notice is on its way out.
+        public bool HasBeenRead => bandAnimation.IsLeaving;
+        public bool HasFinished => bandAnimation.IsFinished;
 
         public void Show(bool outOfCoins)
         {
-            shownAt = Time.unscaledTime;
             if (message != null)
             {
                 if (outOfCoins) message.SetWords("Out of coins, let's go!", "เหรียญหมดแล้ว ไปต่อกันเลย!");
                 else message.SetWords("All set, let's go!", "เลือกครบแล้ว ไปต่อกันเลย!");
             }
-            gameObject.SetActive(true);
+            bandAnimation.Play(showSeconds);
         }
 
         public void Hide() => gameObject.SetActive(false);

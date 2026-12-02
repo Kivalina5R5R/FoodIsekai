@@ -279,7 +279,7 @@ namespace FoodIsekaiZ.Display
         }
 
         // The closing line waits for the purchase animation, which covers the wall.
-        private bool IsClosingNoticeDone()
+        private bool IsClosingNoticeRead()
         {
             if (!endedEarly || closingNotice == null) return true;
             if (!closingNoticeShown)
@@ -288,7 +288,7 @@ namespace FoodIsekaiZ.Display
                 closingNoticeShown = true;
                 closingNotice.Show(session.HasUnboughtOffer);
             }
-            return closingNotice.HasFinished;
+            return closingNotice.HasBeenRead;
         }
 
         public bool TryFinish()
@@ -301,24 +301,26 @@ namespace FoodIsekaiZ.Display
                 foreach (PerkFloorZone zone in zones) zone.Hide();
                 if (countdownText != null) countdownText.text = "00";
             }
-            if (!IsClosingNoticeDone()) return false;
-            // The coins stay on the wall until the closing line has been read.
-            if (coinPanel != null) coinPanel.Hide();
+            if (!IsClosingNoticeRead()) return false;
+            if (smallPurchases != null && smallPurchases.IsPlaying) return false;
+            // The closing line, the coins and the guide's speech bubble all leave together.
+            if (!departureStarted)
+            {
+                departureStarted = true;
+                if (coinPanel != null) coinPanel.HideWithDialogue();
+                if (entranceStarted && guide != null) guide.WalkOut(guideStart.anchoredPosition);
+            }
+            // Anything still animating finishes while the guide walks away.
             foreach (PerkCardSlot slot in slots)
                 if (!slot.IsHidden) return false;
             foreach (PerkFloorZone zone in zones)
                 if (!zone.IsHidden) return false;
             if (coinPanel != null && coinPanel.isActiveAndEnabled && !coinPanel.IsHidden) return false;
-            if (smallPurchases != null && smallPurchases.IsPlaying) return false;
-            if (!departureStarted)
-            {
-                departureStarted = true;
-                offersRoot.SetActive(false);
-                floorRoot.SetActive(false);
-                SetCoinPanelActive(false);
-                if (closingNotice != null) closingNotice.Hide();
-                if (entranceStarted && guide != null) guide.WalkOut(guideStart.anchoredPosition);
-            }
+            if (closingNoticeShown && !closingNotice.HasFinished) return false;
+            offersRoot.SetActive(false);
+            floorRoot.SetActive(false);
+            SetCoinPanelActive(false);
+            if (closingNotice != null) closingNotice.Hide();
             return !entranceStarted || guide == null || guide.HasExited || !guide.gameObject.activeInHierarchy;
         }
 

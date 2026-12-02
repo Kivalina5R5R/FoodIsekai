@@ -2289,8 +2289,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FoodIsekaiZ.Display.GuideFollowUpLine
   heading: {fileID: 6604252711282290402}
   body: {fileID: 9200000000000000002}
-  english: "I\u2019ll show you how to\nserve the food!\n\nFirst, stand on the\nnumbered
-    spot,\nthen just run!"
+  english: "<size=18><line-height=24>I\u2019ll show you how\nto serve the food!<line-height=36>\nFirst, stand on the<line-height=24>\nnumbered spot,\nthen just run!<line-height=30>\n </size>"
   thai: "\u0E40\u0E14\u0E35\u0E4B\u0E22\u0E27\u0E09\u0E31\u0E19\u0E08\u0E30\u0E1A\u0E2D\u0E01\n\u0E27\u0E34\u0E18\u0E35\u0E40\u0E2A\u0E34\u0E23\u0E4C\u0E1F\u0E2D\u0E32\u0E2B\u0E32\u0E23\u0E43\u0E2B\u0E49\u0E40\u0E2D\u0E07!\n<size=40%>
     </size>\n\u0E43\u0E2B\u0E49\u0E04\u0E38\u0E13\u0E44\u0E1B\u0E22\u0E37\u0E19\u0E15\u0E23\u0E07\u0E08\u0E38\u0E14\n\u0E17\u0E35\u0E48\u0E21\u0E35\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02\u0E01\u0E33\u0E01\u0E31\u0E1A\u0E40\u0E2D\u0E32\u0E44\u0E27\u0E49\n\u0E08\u0E32\u0E01\u0E19\u0E31\u0E49\u0E19\u0E01\u0E47\u0E27\u0E34\u0E48\u0E07\u0E44\u0E14\u0E49\u0E40\u0E25\u0E22!\n<size=75%>
     </size>"
