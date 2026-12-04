@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using FoodIsekaiZ.Players;
 using Fortal.UWB;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -162,6 +163,7 @@ namespace FoodIsekaiZ.Gameplay
         // Holds gameplay timers and interactions while the authored phase transition covers the wall.
         public void SetPhasePresentationPaused(bool paused) => phasePresentationPaused = paused;
         private UWBManager simulationModeSource;
+        private UWBPlayerSpawner playerSpawner;
         public bool IsSimulationMode => simulationModeSource != null && simulationModeSource.IsSimulationMode;
 
         public bool IsWaitingForStartup => waitForStartup && !startupReleased;
@@ -358,6 +360,8 @@ namespace FoodIsekaiZ.Gameplay
         private void Start()
         {
             simulationModeSource = FindAnyObjectByType<UWBManager>();
+            playerSpawner = FindAnyObjectByType<UWBPlayerSpawner>();
+            if (playerSpawner != null) playerSpawner.SlotTakenOver += ClearLeavingPlayer;
             PlayerSessionLog.RecordingEnabled = !IsSimulationMode || writePlayerLogInSimulation;
             var flowConfig = FoodIsekaiZ.Configuration.GameFlowConfig.Load();
             resultRestartSeconds = flowConfig.resultRestartSeconds;
@@ -379,6 +383,29 @@ namespace FoodIsekaiZ.Gameplay
             {
                 StartCustomerFlow();
             }
+        }
+
+        private void OnDestroy()
+        {
+            if (playerSpawner != null) playerSpawner.SlotTakenOver -= ClearLeavingPlayer;
+        }
+
+        // A new customer takes over this player's number and starts from 0. What the one who left had
+        // earned stays with the team, so the team total does not change.
+        private void ClearLeavingPlayer(UWBPlayerController player)
+        {
+            FoodIsekaiZPlayerState state = player.GetComponent<FoodIsekaiZPlayerState>();
+            if (state != null)
+            {
+                state.TryDiscardHeldFood();
+                CreditMoneyDeposit(0, state.DepositAllMoney());
+            }
+
+            PlayerScoreRecord record = FindPlayerScoreRecord(player.PlayerId);
+            if (record == null) return;
+            teamOnlyScore += record.score;
+            playerScores.Remove(record);
+            PlayerScoreChanged?.Invoke(player.PlayerId, 0);
         }
 
         // Called once the intro has fully revealed the game; repeated calls are harmless.
@@ -920,6 +947,7 @@ namespace FoodIsekaiZ.Gameplay
                 mealPhaseRemainingSeconds = 0f;
                 lastNotifiedMealSecond = int.MinValue;
                 NotifyMealWaveDisplayIfNeeded(true);
+                if (playerSpawner != null) playerSpawner.CloseMidGameJoins();
                 GameCompleted?.Invoke();
             });
         }

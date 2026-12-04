@@ -17,12 +17,15 @@ namespace FoodIsekaiZ.Players
     // (see MAIN_ARENA_PLAYERS_AND_TAGS.md):
     //   a tag with no customer name never plays, even when it is on the floor;
     //   before the round locks, a player whose name is taken off the list leaves (PlayerRemoved);
-    //   once the round is locked its slot count stays, and each slot follows the list:
+    //   once the round is locked each slot follows the list:
     //     a customer moved to a spare hat keeps their slot, score and number under the new tag,
     //     a name taken off empties the slot at once (handled like a lost signal),
-    //     a newly listed tag fills an emptied slot when it reaches the floor, or waits for the next
-    //     round when every slot is held.
-    // Standalone Simulation spawns Simulation Player Count players instead.
+    //     a newly listed tag joins mid-game (below).
+    // Once gameplay runs (OpenMidGameJoins) a new tag joins straight away as the next Player number,
+    // with no ready card and a score of 0. When every number is used, it takes over a slot whose name
+    // was taken off (SlotTakenOver clears the old score), or waits for the next round.
+    // Standalone Simulation spawns Simulation Player Count players instead; the Inspector's Add Player
+    // button adds more while the game runs.
     // Console lines start with [UWBPlayerSpawner].
     public sealed class UWBPlayerSpawner : MonoBehaviour
     {
@@ -82,6 +85,8 @@ namespace FoodIsekaiZ.Players
         private UWBManager uwbManager;
         private bool standaloneSimulationMode;
         private HashSet<UWBPlayerController> roundPlayers;
+        // True while gameplay runs: from the end of the ready phase until the results.
+        private bool midGameJoinsOpen;
 
         public IReadOnlyList<UWBPlayerController> SpawnedPlayers => spawnedPlayers;
         public bool SelectsPlayerNumberBeforeGameplay => selectPlayerNumberBeforeGameplay;
@@ -93,6 +98,22 @@ namespace FoodIsekaiZ.Players
         // object is destroyed, so the ready phase can take them off its cards.
         public event Action<int> PlayerRemoved;
 
+        // Raised when a new customer takes over the slot of one who left, so the old score and
+        // anything the old player carried can be cleared.
+        public event Action<UWBPlayerController> SlotTakenOver;
+
+        public int MaxPlayers => Mathf.Clamp(playerCount, 1, MaximumPlayers);
+
+        // True when the Inspector's Add Player button can add someone right now.
+        public bool CanAddSimulatedPlayer => standaloneSimulationMode && playerPrefab != null &&
+            (roundPlayers == null ? FreeSlot() > 0 : midGameJoinsOpen && NextRoundNumber() > 0);
+
+        // Gameplay has started: from now on new players join the locked round directly.
+        public void OpenMidGameJoins() => midGameJoinsOpen = true;
+
+        // The results are up: nobody joins until the next round.
+        public void CloseMidGameJoins() => midGameJoinsOpen = false;
+
         // True when the player's tag belongs to a name on the launcher's list (always true with Only
         // Launcher Players off or in standalone Simulation). A round slot whose name was taken off is
         // false: it is empty until someone fills it.
@@ -101,8 +122,7 @@ namespace FoodIsekaiZ.Players
             return player != null && IsLauncherPlayer(player.TagId);
         }
 
-        // Fixes the round's slots to these players. Anyone else stays hidden until the next round,
-        // and from now on new tags only fill slots that empty.
+        // Fixes the round's starting players. Anyone else stays hidden until mid-game joins open.
         public void LockRoundParticipants(IReadOnlyList<UWBPlayerController> participants)
         {
             roundPlayers = new HashSet<UWBPlayerController>(participants);
@@ -168,11 +188,13 @@ namespace FoodIsekaiZ.Players
             return string.IsNullOrEmpty(customer.id) ? "name:" + customer.name : "id:" + customer.id;
         }
 
-        private bool IsTagHeld(int tagId)
+        private bool IsTagHeld(int tagId) => FindByTag(tagId) != null;
+
+        private UWBPlayerController FindByTag(int tagId)
         {
             foreach (UWBPlayerController player in spawnedPlayers)
-                if (player != null && player.TagId == tagId) return true;
-            return false;
+                if (player != null && player.TagId == tagId) return player;
+            return null;
         }
 
         // The launcher sends the whole list again on every change. Each player is matched to it:
@@ -198,11 +220,11 @@ namespace FoodIsekaiZ.Players
 
                 if (roundPlayers == null)
                 {
-                    RemoveBeforeRound(i);
+                    RemoveUnnumbered(i, "its name is off the launcher's list");
                     continue;
                 }
 
-                // Players left out of the locked round stay hidden until the next one.
+                // Players left out of the locked round stay hidden until their tag is listed and heard.
                 if (!roundPlayers.Contains(player)) continue;
 
                 if (TryFindNewTagOfCustomer(player, out int newTag))
@@ -243,9 +265,9 @@ namespace FoodIsekaiZ.Players
             Debug.Log($"[UWBPlayerSpawner] Player {player.PlayerId} moves from tag {oldTag} to tag {newTag}: {reason}", this);
         }
 
-        // Before the round locks a player whose name is gone simply leaves; their tag, if listed
-        // again, joins as a new player.
-        private void RemoveBeforeRound(int index)
+        // A player who is not in a locked round simply leaves; their tag, if heard again while listed,
+        // joins as a new player.
+        private void RemoveUnnumbered(int index, string reason)
         {
             UWBPlayerController player = spawnedPlayers[index];
             int tagId = player.TagId;
@@ -255,10 +277,56 @@ namespace FoodIsekaiZ.Players
             PlayerRemoved?.Invoke(tagId);
             player.gameObject.SetActive(false);
             Destroy(player.gameObject);
-            Debug.Log($"[UWBPlayerSpawner] Tag {tagId} left: its name is off the launcher's list", this);
+            Debug.Log($"[UWBPlayerSpawner] Tag {tagId} left: {reason}", this);
         }
 
-        // During a locked round a newly listed tag takes the lowest round slot whose name was taken
+        // The number after the highest one in the round; past Max Players, the lowest number nobody
+        // picked. 0 when every number is used.
+        private int NextRoundNumber()
+        {
+            var used = new HashSet<int>();
+            int highest = 0;
+            foreach (UWBPlayerController player in roundPlayers)
+            {
+                if (player == null) continue;
+                used.Add(player.PlayerId);
+                highest = Mathf.Max(highest, player.PlayerId);
+            }
+
+            if (highest < MaxPlayers) return highest + 1;
+            for (int number = 1; number <= MaxPlayers; number++)
+                if (!used.Contains(number)) return number;
+            return 0;
+        }
+
+        // A tag heard while gameplay runs joins as the next number. Waiting is the player already
+        // spawned for this tag but left out when the round locked, or null for a brand-new tag.
+        private void JoinMidGame(int tagId, UWBPlayerController waiting)
+        {
+            int number = NextRoundNumber();
+            if (number == 0)
+            {
+                // The unnumbered player makes way, so the tag counts as new when it is heard again.
+                if (waiting != null) RemoveUnnumbered(spawnedPlayers.IndexOf(waiting), "every number is used");
+                else FillEmptySlot(tagId);
+                return;
+            }
+
+            UWBPlayerController player = waiting != null ? waiting : SpawnLivePlayer(number, tagId);
+            EnterRound(player, number);
+        }
+
+        // Gives the player their number and plate; their score starts at 0 because the number is new.
+        private void EnterRound(UWBPlayerController player, int number)
+        {
+            player.Configure(number, player.TagId);
+            player.EnterGameplay();
+            roundPlayers.Add(player);
+            player.gameObject.SetActive(true);
+            Debug.Log($"[UWBPlayerSpawner] Tag {player.TagId} joined mid-game as Player {number}", this);
+        }
+
+        // With every number used, a newly listed tag takes the lowest round slot whose name was taken
         // off, or waits for the next round.
         private void FillEmptySlot(int tagId)
         {
@@ -271,6 +339,7 @@ namespace FoodIsekaiZ.Players
 
             if (empty != null)
             {
+                SlotTakenOver?.Invoke(empty);
                 MoveToTag(empty, tagId, "it fills an empty slot");
                 return;
             }
@@ -325,6 +394,7 @@ namespace FoodIsekaiZ.Players
 
             ClearSpawnedPlayers();
             roundPlayers = null;
+            midGameJoinsOpen = false;
 
             // Live UWB spawns nobody up front: every tag that connects joins by itself.
             if (!standaloneSimulationMode)
@@ -333,19 +403,37 @@ namespace FoodIsekaiZ.Players
                 return;
             }
 
-            // Simulated players have no real tag; slot numbers stand in as their tag IDs.
-            Transform targetParent = playerParent != null ? playerParent : transform;
             int count = Mathf.Clamp(simulationPlayerCount, 1, MaximumPlayers);
-            for (int slot = 1; slot <= count; slot++)
+            for (int slot = 1; slot <= count; slot++) SpawnSimulatedPlayer(slot);
+        }
+
+        // Adds one simulated player: before the round locks they pick a number on the ready cards like
+        // everyone else; during gameplay they join straight away as the next Player number.
+        public void AddSimulatedPlayer()
+        {
+            if (!CanAddSimulatedPlayer) return;
+
+            if (roundPlayers == null)
             {
-                UWBPlayerController controller = CreatePlayer(targetParent);
-                controller.SetUwbTrackingEnabled(false);
-                AssignIdentity(controller, slot, slot);
-                controller.SetStandaloneWorldPosition(StartPosition(slot));
-                controller.SetPlayerScale(playerScale);
-                controller.gameObject.SetActive(true);
-                spawnedPlayers.Add(controller);
+                SpawnSimulatedPlayer(FreeSlot());
+                return;
             }
+
+            int number = NextRoundNumber();
+            EnterRound(SpawnSimulatedPlayer(number), number);
+        }
+
+        // Simulated players have no real tag; their spawn order stands in as the tag ID.
+        private UWBPlayerController SpawnSimulatedPlayer(int slot)
+        {
+            UWBPlayerController controller = CreatePlayer(playerParent != null ? playerParent : transform);
+            controller.SetUwbTrackingEnabled(false);
+            AssignIdentity(controller, slot, spawnedPlayers.Count + 1);
+            controller.SetStandaloneWorldPosition(StartPosition(slot));
+            controller.SetPlayerScale(playerScale);
+            controller.gameObject.SetActive(true);
+            spawnedPlayers.Add(controller);
+            return controller;
         }
 
         public bool TryGetPlayer(int playerId, out UWBPlayerController player)
@@ -362,8 +450,6 @@ namespace FoodIsekaiZ.Players
             player = null;
             return false;
         }
-
-        private int MaxPlayers => Mathf.Clamp(playerCount, 1, MaximumPlayers);
 
         // Start positions are listed per slot, starting at slot 1.
         private Vector2 StartPosition(int slot)
@@ -418,7 +504,9 @@ namespace FoodIsekaiZ.Players
         private void ConnectDetectedTag(int tagId)
         {
             if (standaloneSimulationMode || playerPrefab == null || tagId < 0 || refusedTags.Contains(tagId)) return;
-            if (IsTagHeld(tagId)) return;
+            UWBPlayerController holder = FindByTag(tagId);
+            bool leftOutOfRound = holder != null && roundPlayers != null && !roundPlayers.Contains(holder);
+            if (holder != null && !leftOutOfRound) return;
 
             // Not refused for good: the tag is heard every frame, so it joins once the launcher lists it.
             if (!IsLauncherPlayer(tagId))
@@ -429,8 +517,8 @@ namespace FoodIsekaiZ.Players
 
             if (roundPlayers != null)
             {
-                if (FollowsLauncher) FillEmptySlot(tagId);
-                else RefuseTag(tagId, "the round has already started");
+                // Between the lock and gameplay, and on the results, the tag is simply heard again later.
+                if (midGameJoinsOpen) JoinMidGame(tagId, holder);
                 return;
             }
 
@@ -441,6 +529,14 @@ namespace FoodIsekaiZ.Players
                 return;
             }
 
+            SpawnLivePlayer(slot, tagId);
+            Debug.Log(selectPlayerNumberBeforeGameplay
+                ? $"[UWBPlayerSpawner] Tag {tagId} joined; it picks a Player number on the ready cards"
+                : $"[UWBPlayerSpawner] Tag {tagId} joined as Player {slot}", this);
+        }
+
+        private UWBPlayerController SpawnLivePlayer(int slot, int tagId)
+        {
             UWBPlayerController controller = CreatePlayer(playerParent != null ? playerParent : transform);
             controller.SetUwbTrackingEnabled(true);
             AssignIdentity(controller, slot, tagId);
@@ -451,9 +547,7 @@ namespace FoodIsekaiZ.Players
             spawnedPlayers.Add(controller);
             customerKeys[controller] = CustomerKey(tagId);
             controller.gameObject.SetActive(true);
-            Debug.Log(selectPlayerNumberBeforeGameplay
-                ? $"[UWBPlayerSpawner] Tag {tagId} joined; it picks a Player number on the ready cards"
-                : $"[UWBPlayerSpawner] Tag {tagId} joined as Player {slot}", this);
+            return controller;
         }
 
         // The lowest slot (1 to Max Players) nobody holds yet, or 0 when all are taken. Unnumbered

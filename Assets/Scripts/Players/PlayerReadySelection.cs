@@ -176,6 +176,7 @@ namespace FoodIsekaiZ.Players
             if (readyRoot != null) readyRoot.SetActive(false);
             for (int p = 0; p < players.Count; p++) if (players[p] != null) players[p].EnterGameplay();
             SetGameplayVisible(true);
+            playerSpawner.OpenMidGameJoins();
             PlayerSessionLog.BeginSession(players.Count);
             onAllPlayersReady.Invoke();
         }
