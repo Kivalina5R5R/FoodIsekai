@@ -1,80 +1,5 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &2026091600700
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2026091600701}
-  - component: {fileID: 2026091600702}
-  - component: {fileID: 2026091600703}
-  m_Layer: 0
-  m_Name: WrongFood
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!224 &2026091600701
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2026091600700}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 1
-  m_Children: []
-  m_Father: {fileID: 4272590084434456617}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 8.7, y: 13}
-  m_SizeDelta: {x: 211, y: 184}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &2026091600702
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2026091600700}
-  m_CullTransparentMesh: 1
---- !u!114 &2026091600703
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2026091600700}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 230db1c96d336b24196c9959bfb5e399, type: 3}
-  m_Type: 0
-  m_PreserveAspect: 1
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &1385657973818049237
 GameObject:
   m_ObjectHideFlags: 0
@@ -217,7 +142,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "but save a few\n for bonus points \nat the end!"
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}
   m_sharedMaterial: {fileID: -7075264514926555091, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}
@@ -302,8 +227,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FoodIsekaiZ.Localization.LocalizedText
   target: {fileID: 3134293556275023879}
-  english: "but save a few\n for bonus points \nat the end!"
-  thai: "\u0E40\u0E01\u0E47\u0E1A\u0E44\u0E27\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E04\u0E30\u0E41\u0E19\u0E19\u0E42\u0E1A\u0E19\u0E31\u0E2A\n\u0E15\u0E2D\u0E19\u0E08\u0E1A\u0E44\u0E14\u0E49\u0E19\u0E30!"
+  english: 
+  thai: 
   englishFont: {fileID: 11400000, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}
   thaiFont: {fileID: 11400000, guid: be18c2e6e13ba8e4896d9ceabde6c14c, type: 2}
   thaiSizeScale: 1.18
@@ -311,81 +236,6 @@ MonoBehaviour:
   thaiBold: 0
   thaiLineSpacing: 0
   thaiOffset: {x: 0, y: -60}
---- !u!1 &2420752895107431731
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1215419429801078604}
-  - component: {fileID: 5112026633503139115}
-  - component: {fileID: 1493137215851028855}
-  m_Layer: 0
-  m_Name: Normal
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &1215419429801078604
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2420752895107431731}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 1
-  m_Children: []
-  m_Father: {fileID: 4272590084434456617}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 2, y: 13}
-  m_SizeDelta: {x: 211, y: 184}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &5112026633503139115
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2420752895107431731}
-  m_CullTransparentMesh: 1
---- !u!114 &1493137215851028855
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2420752895107431731}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: b44bca42f5152694bbe4c0f7f979ae6b, type: 3}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &2734710177084329327
 GameObject:
   m_ObjectHideFlags: 0
@@ -399,6 +249,7 @@ GameObject:
   - component: {fileID: 5815463472963687403}
   - component: {fileID: 900000000000000020}
   - component: {fileID: 9200000000000000006}
+  - component: {fileID: 6625605218658958556}
   m_Layer: 0
   m_Name: TextPerk
   m_TagString: Untagged
@@ -477,7 +328,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 0592c960c08fdd54a92d02830b55ee6a, type: 3}
+  m_Resource: {fileID: 8300000, guid: 5966e1f0fab7bad44916ab5f51978f8c, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 0.69
   m_Pitch: 1
@@ -576,8 +427,64 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FoodIsekaiZ.Localization.LocalizedVoice
   target: {fileID: 900000000000000020}
-  english: {fileID: 8300000, guid: 0592c960c08fdd54a92d02830b55ee6a, type: 3}
-  thai: {fileID: 8300000, guid: 84a6490fecb96be42a2937443dc1f10d, type: 3}
+  english: {fileID: 8300000, guid: 5966e1f0fab7bad44916ab5f51978f8c, type: 3}
+  thai: {fileID: 8300000, guid: 0067574d856aea04889a69154e309065, type: 3}
+--- !u!114 &6625605218658958556
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2734710177084329327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af5a4cfd2f6c5054996154b372936e22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FoodIsekaiZ.Display.PerkGuideLine
+  mainText: {fileID: 9200000000000000003}
+  secondText: {fileID: 9200000000000000004}
+  smallShop:
+    english: '<size=13.5>Break time! Use your
+
+      coins on magic cards.
+
+      Stand
+      on the one you
+
+      want and hold,
+
+      <size=45%> </size>
+
+      or save
+      your coins for
+
+      bonus points at the end!</size>'
+    thai: "<size=15.5>\u0E1E\u0E31\u0E01\u0E01\u0E48\u0E2D\u0E19\u0E19\u0E30!\n\u0E40\u0E2D\u0E32\u0E40\u0E07\u0E34\u0E19\u0E21\u0E32\u0E0B\u0E37\u0E49\u0E2D\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E40\u0E27\u0E17\u0E21\u0E19\u0E15\u0E23\u0E4C\u0E01\u0E31\u0E19\n\u0E22\u0E37\u0E19\u0E1A\u0E19\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E17\u0E35\u0E48\u0E2D\u0E22\u0E32\u0E01\u0E44\u0E14\u0E49\u0E04\u0E49\u0E32\u0E07\u0E44\u0E27\u0E49\n<size=45%>
+      </size>\n\u0E2B\u0E23\u0E37\u0E2D\u0E08\u0E30\u0E40\u0E01\u0E47\u0E1A\u0E40\u0E07\u0E34\u0E19\u0E44\u0E27\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E42\u0E1A\u0E19\u0E31\u0E2A\n\u0E15\u0E2D\u0E19\u0E08\u0E1A\u0E01\u0E47\u0E44\u0E14\u0E49\u0E19\u0E30!</size>"
+    secondEnglish: 
+    secondThai: 
+    englishVoice: {fileID: 8300000, guid: 5966e1f0fab7bad44916ab5f51978f8c, type: 3}
+    thaiVoice: {fileID: 8300000, guid: 0067574d856aea04889a69154e309065, type: 3}
+  bigShop:
+    english: '<size=17>These magic cards
+
+      are extra special,
+
+      but you
+      can only
+
+      pick one.
+
+      <size=45%> </size>
+
+      Choose wisely!</size>'
+    thai: "<size=19.5>\u0E23\u0E2D\u0E1A\u0E19\u0E35\u0E49\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E40\u0E27\u0E17\u0E21\u0E19\u0E15\u0E23\u0E4C\n\u0E1E\u0E34\u0E40\u0E28\u0E29\u0E2A\u0E38\u0E14\u0E46
+      \u0E41\u0E15\u0E48\n\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E44\u0E14\u0E49\u0E43\u0E1A\u0E40\u0E14\u0E35\u0E22\u0E27\u0E19\u0E30\n<size=45%>
+      </size>\n\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E14\u0E35\u0E46!</size>"
+    secondEnglish: 
+    secondThai: 
+    englishVoice: {fileID: 8300000, guid: 59020730c36abd342bdf285cc184d32e, type: 3}
+    thaiVoice: {fileID: 8300000, guid: 07490ad3059ad0a4b968a7e9f53090d3, type: 3}
 --- !u!1 &3002309511391580101
 GameObject:
   m_ObjectHideFlags: 0
@@ -613,8 +520,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -92, y: -217}
-  m_SizeDelta: {x: 243.887, y: 190.676}
+  m_AnchoredPosition: {x: -92, y: -95}
+  m_SizeDelta: {x: 210, y: 150}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7511955182420513301
 CanvasRenderer:
@@ -644,13 +551,21 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Before we open,
+  m_text: '<size=13.5>Break time! Use your
 
-    Pick some perks to help
+    coins on magic cards.
 
-    out in the kitchen!
+    Stand
+    on the one you
 
-'
+    want and hold,
+
+    <size=45%> </size>
+
+    or save your
+    coins for
+
+    bonus points at the end!</size>'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}
   m_sharedMaterial: {fileID: -7075264514926555091, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}
@@ -685,7 +600,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 1
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 256
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -716,7 +631,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: 4, y: 0, z: 6, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -735,14 +650,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FoodIsekaiZ.Localization.LocalizedText
   target: {fileID: 6564519002386325022}
-  english: 'Before we open,
+  english: '<size=13.5>Break time! Use your
 
-    Pick some perks to help
+    coins on magic cards.
 
-    out in the kitchen!
+    Stand
+    on the one you
 
-'
-  thai: "\u0E01\u0E48\u0E2D\u0E19\u0E40\u0E1B\u0E34\u0E14\u0E23\u0E49\u0E32\u0E19\n\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E27\u0E32\u0E21\u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E1E\u0E34\u0E40\u0E28\u0E29\n\u0E43\u0E2B\u0E49\u0E07\u0E32\u0E19\u0E43\u0E19\u0E04\u0E23\u0E31\u0E27\u0E07\u0E48\u0E32\u0E22\u0E02\u0E36\u0E49\u0E19\u0E2A\u0E31\u0E01\u0E2B\u0E19\u0E48\u0E2D\u0E22!"
+    want and hold,
+
+    <size=45%> </size>
+
+    or save your
+    coins for
+
+    bonus points at the end!</size>'
+  thai: "<size=15.5>\u0E1E\u0E31\u0E01\u0E01\u0E48\u0E2D\u0E19\u0E19\u0E30!\n\u0E40\u0E2D\u0E32\u0E40\u0E07\u0E34\u0E19\u0E21\u0E32\u0E0B\u0E37\u0E49\u0E2D\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E40\u0E27\u0E17\u0E21\u0E19\u0E15\u0E23\u0E4C\u0E01\u0E31\u0E19\n\u0E22\u0E37\u0E19\u0E1A\u0E19\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E17\u0E35\u0E48\u0E2D\u0E22\u0E32\u0E01\u0E44\u0E14\u0E49\u0E04\u0E49\u0E32\u0E07\u0E44\u0E27\u0E49\n<size=45%>
+    </size>\n\u0E2B\u0E23\u0E37\u0E2D\u0E08\u0E30\u0E40\u0E01\u0E47\u0E1A\u0E40\u0E07\u0E34\u0E19\u0E44\u0E27\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E42\u0E1A\u0E19\u0E31\u0E2A\n\u0E15\u0E2D\u0E19\u0E08\u0E1A\u0E01\u0E47\u0E44\u0E14\u0E49\u0E19\u0E30!</size>"
   englishFont: {fileID: 11400000, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}
   thaiFont: {fileID: 11400000, guid: be18c2e6e13ba8e4896d9ceabde6c14c, type: 2}
   thaiSizeScale: 1.18
@@ -750,156 +674,6 @@ MonoBehaviour:
   thaiBold: 0
   thaiLineSpacing: 0
   thaiOffset: {x: 0, y: 0}
---- !u!1 &3215290763822658360
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 6861623057858267678}
-  - component: {fileID: 5080423139704722870}
-  - component: {fileID: 3631483866466678398}
-  m_Layer: 0
-  m_Name: Fun
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &6861623057858267678
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3215290763822658360}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 1
-  m_Children: []
-  m_Father: {fileID: 4272590084434456617}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 2, y: 13}
-  m_SizeDelta: {x: 211, y: 184}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &5080423139704722870
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3215290763822658360}
-  m_CullTransparentMesh: 1
---- !u!114 &3631483866466678398
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3215290763822658360}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 28c4fff84e9dca649b8c0f14134e7248, type: 3}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
---- !u!1 &3767393957886218467
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4906605576255853223}
-  - component: {fileID: 1033413326699816723}
-  - component: {fileID: 9145436066937525173}
-  m_Layer: 0
-  m_Name: Love
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &4906605576255853223
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3767393957886218467}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 1
-  m_Children: []
-  m_Father: {fileID: 4272590084434456617}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 2, y: 13}
-  m_SizeDelta: {x: 211, y: 184}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &1033413326699816723
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3767393957886218467}
-  m_CullTransparentMesh: 1
---- !u!114 &9145436066937525173
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3767393957886218467}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: a6348fffa827adc4e9739122037427b9, type: 3}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &4128812600000000001
 GameObject:
   m_ObjectHideFlags: 0
@@ -972,81 +746,6 @@ MonoBehaviour:
     y: 0
     width: 1
     height: 1
---- !u!1 &4669133558918651505
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 5382422292124194464}
-  - component: {fileID: 1232030807234824505}
-  - component: {fileID: 206181251873949676}
-  m_Layer: 0
-  m_Name: Bad
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &5382422292124194464
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4669133558918651505}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 1
-  m_Children: []
-  m_Father: {fileID: 4272590084434456617}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 2, y: 13}
-  m_SizeDelta: {x: 211, y: 184}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &1232030807234824505
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4669133558918651505}
-  m_CullTransparentMesh: 1
---- !u!114 &206181251873949676
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4669133558918651505}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 3b37b019dbe069649955cafcaf71d19d, type: 3}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &5221003558367085272
 GameObject:
   m_ObjectHideFlags: 0
@@ -1122,156 +821,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!1 &5503753739194761833
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 9030495008085774012}
-  - component: {fileID: 8671069853211688126}
-  - component: {fileID: 8963461920798273022}
-  m_Layer: 0
-  m_Name: Angry
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &9030495008085774012
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5503753739194761833}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 1
-  m_Children: []
-  m_Father: {fileID: 4272590084434456617}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 8.7, y: 13}
-  m_SizeDelta: {x: 211, y: 184}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &8671069853211688126
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5503753739194761833}
-  m_CullTransparentMesh: 1
---- !u!114 &8963461920798273022
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5503753739194761833}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: a61aef3759a7233459314c06b31196c6, type: 3}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
---- !u!1 &5586029428972046221
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4263599457740467157}
-  - component: {fileID: 7372084533523888440}
-  - component: {fileID: 7193924079135365625}
-  m_Layer: 0
-  m_Name: Smile
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &4263599457740467157
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5586029428972046221}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 1
-  m_Children: []
-  m_Father: {fileID: 4272590084434456617}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 2, y: 13}
-  m_SizeDelta: {x: 211, y: 184}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &7372084533523888440
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5586029428972046221}
-  m_CullTransparentMesh: 1
---- !u!114 &7193924079135365625
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5586029428972046221}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 332cf5d3894ab7f4790527733d347d1c, type: 3}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &6073996257957425641
 GameObject:
   m_ObjectHideFlags: 0
@@ -1309,7 +858,6 @@ RectTransform:
   - {fileID: 1742095693692972246}
   - {fileID: 2358214414644296013}
   - {fileID: 7752843254245820521}
-  - {fileID: 4272590084434456617}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -1349,6 +897,8 @@ MonoBehaviour:
   poseBlend: {fileID: 900000000000000004}
   walkingSpeedCanvasMultiplier: 0.264
   arrivalStoppingSeconds: 0.28
+  arrivalBlendSeconds: 0.6
+  arrivalBlendLeadSeconds: 0.4
   walkingBobHeight: 12
   walkingBobFrequency: 2.2
   footstepSource: {fileID: 900000000000000023}
@@ -1361,6 +911,7 @@ MonoBehaviour:
   farFootstepVolume: 0.15
   bubbleClip: {fileID: 8300000, guid: 2ac2e56969d3459cb1db5f66560358c7, type: 3}
   bubbleVolume: 0.6
+  pauseBetweenLinesSeconds: 0.7
 --- !u!114 &900000000000000003
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1573,8 +1124,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -34, y: 337}
-  m_SizeDelta: {x: 210, y: 26}
+  m_AnchoredPosition: {x: 18, y: 455}
+  m_SizeDelta: {x: 214, y: 40}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8683872895982629551
 CanvasRenderer:
@@ -1631,8 +1182,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 23
-  m_fontSizeBase: 23
+  m_fontSize: 25
+  m_fontSizeBase: 25
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 17
@@ -1693,7 +1244,7 @@ MonoBehaviour:
   thai: "\u0E2A\u0E27\u0E31\u0E2A\u0E14\u0E35! \u0E09\u0E31\u0E19\u0E25\u0E39\u0E19\u0E48\u0E32"
   englishFont: {fileID: 11400000, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}
   thaiFont: {fileID: 11400000, guid: be18c2e6e13ba8e4896d9ceabde6c14c, type: 2}
-  thaiSizeScale: 1.3
+  thaiSizeScale: 1.33
   thaiCharacterSpacing: 6
   thaiBold: 0
   thaiLineSpacing: 0
@@ -1946,8 +1497,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -16.999516, y: -45}
-  m_SizeDelta: {x: 240, y: 166}
+  m_AnchoredPosition: {x: 17.999664, y: 79.99999}
+  m_SizeDelta: {x: 214, y: 190}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8600177104638223153
 CanvasRenderer:
@@ -1977,13 +1528,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '<size=110%> </size>
-
-    <size=130%>Head Chef
-
-    of the Anotherworld
-
-    Restaurant</size>'
+  m_text: "<line-height=200%> \n</line-height>Head Chef of\nAnother World\nRestaurant!\nLet's
+    serve\ntogether today!"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}
   m_sharedMaterial: {fileID: -7075264514926555091, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}
@@ -2010,8 +1556,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 16.5
+  m_fontSizeBase: 16.5
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 15
@@ -2068,20 +1614,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FoodIsekaiZ.Localization.LocalizedText
   target: {fileID: 2393140535618404833}
-  english: '<size=110%> </size>
-
-    <size=130%>Head Chef
-
-    of the Anotherworld
-
-    Restaurant</size>'
-  thai: "<size=90%> </size>\n<size=150%>\u0E2B\u0E31\u0E27\u0E2B\u0E19\u0E49\u0E32\u0E40\u0E0A\u0E1F\u0E1B\u0E23\u0E30\u0E08\u0E33\n\u0E23\u0E49\u0E32\u0E19\u0E2D\u0E32\u0E2B\u0E32\u0E23\u0E15\u0E48\u0E32\u0E07\u0E42\u0E25\u0E01</size>"
+  english: "<line-height=200%> \n</line-height>Head Chef of\nAnother World\nRestaurant!\nLet's
+    serve\ntogether today!"
+  thai: "<line-height=200%> \n</line-height>\u0E2B\u0E31\u0E27\u0E2B\u0E19\u0E49\u0E32\u0E40\u0E0A\u0E1F\u0E02\u0E2D\u0E07\n\u0E23\u0E49\u0E32\u0E19\u0E2D\u0E32\u0E2B\u0E32\u0E23\u0E15\u0E48\u0E32\u0E07\u0E42\u0E25\u0E01\n\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49\u0E21\u0E32\u0E0A\u0E48\u0E27\u0E22\u0E01\u0E31\u0E19\n\u0E40\u0E2A\u0E34\u0E23\u0E4C\u0E1F\u0E19\u0E30!"
   englishFont: {fileID: 11400000, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}
   thaiFont: {fileID: 11400000, guid: be18c2e6e13ba8e4896d9ceabde6c14c, type: 2}
-  thaiSizeScale: 1.25
+  thaiSizeScale: 1.35
   thaiCharacterSpacing: 6
   thaiBold: 0
-  thaiLineSpacing: 6
+  thaiLineSpacing: -10
   thaiOffset: {x: 0, y: 0}
 --- !u!1 &9062672850807631483
 GameObject:
@@ -2174,7 +1715,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: b327594b63afae446892dd99db761943, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 0.55
   m_Pitch: 1
@@ -2273,8 +1814,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FoodIsekaiZ.Localization.LocalizedVoice
   target: {fileID: 900000000000000022}
-  english: {fileID: 0}
-  thai: {fileID: 0}
+  english: {fileID: 8300000, guid: b327594b63afae446892dd99db761943, type: 3}
+  thai: {fileID: 8300000, guid: 70eaedf2ee9540c48913dc6e4cc73d7f, type: 3}
 --- !u!114 &9200000000000000007
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2289,91 +1830,56 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FoodIsekaiZ.Display.GuideFollowUpLine
   heading: {fileID: 6604252711282290402}
   body: {fileID: 9200000000000000002}
-  english: "<size=18><line-height=24>I\u2019ll show you how\nto serve the food!<line-height=36>\nFirst, stand on the<line-height=24>\nnumbered spot,\nthen just run!<line-height=30>\n </size>"
-  thai: "\u0E40\u0E14\u0E35\u0E4B\u0E22\u0E27\u0E09\u0E31\u0E19\u0E08\u0E30\u0E1A\u0E2D\u0E01\n\u0E27\u0E34\u0E18\u0E35\u0E40\u0E2A\u0E34\u0E23\u0E4C\u0E1F\u0E2D\u0E32\u0E2B\u0E32\u0E23\u0E43\u0E2B\u0E49\u0E40\u0E2D\u0E07!\n<size=40%>
-    </size>\n\u0E43\u0E2B\u0E49\u0E04\u0E38\u0E13\u0E44\u0E1B\u0E22\u0E37\u0E19\u0E15\u0E23\u0E07\u0E08\u0E38\u0E14\n\u0E17\u0E35\u0E48\u0E21\u0E35\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02\u0E01\u0E33\u0E01\u0E31\u0E1A\u0E40\u0E2D\u0E32\u0E44\u0E27\u0E49\n\u0E08\u0E32\u0E01\u0E19\u0E31\u0E49\u0E19\u0E01\u0E47\u0E27\u0E34\u0E48\u0E07\u0E44\u0E14\u0E49\u0E40\u0E25\u0E22!\n<size=75%>
-    </size>"
-  englishVoice: {fileID: 0}
-  thaiVoice: {fileID: 0}
---- !u!1 &9152435886489037694
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4272590084434456617}
-  - component: {fileID: 949918684666313794}
-  - component: {fileID: 2625789873530704485}
-  m_Layer: 0
-  m_Name: Emoji
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!224 &4272590084434456617
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9152435886489037694}
-  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
-  m_LocalPosition: {x: 0, y: 0, z: 2.52}
-  m_LocalScale: {x: 0.2, y: 0.2, z: 0.2}
-  m_ConstrainProportionsScale: 1
-  m_Children:
-  - {fileID: 2026091600701}
-  - {fileID: 1215419429801078604}
-  - {fileID: 4263599457740467157}
-  - {fileID: 6861623057858267678}
-  - {fileID: 5382422292124194464}
-  - {fileID: 9030495008085774012}
-  - {fileID: 4906605576255853223}
-  m_Father: {fileID: 1948055538632293883}
-  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -65, y: 292}
-  m_SizeDelta: {x: 275, y: 296}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &949918684666313794
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9152435886489037694}
-  m_CullTransparentMesh: 1
---- !u!114 &2625789873530704485
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9152435886489037694}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: cc0125ca34ada324fa690c0a3c0763ac, type: 3}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  lines:
+  - english: '<size=23>Stand on a
+
+      number card,
+
+      one each, and
+
+      hold
+      to
+
+      check in!</size>'
+    thai: "<size=29.5>\u0E22\u0E37\u0E19\u0E1A\u0E19\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02\n\u0E04\u0E19\u0E25\u0E30\u0E43\u0E1A\u0E04\u0E49\u0E32\u0E07\u0E44\u0E27\u0E49\n\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E23\u0E32\u0E22\u0E07\u0E32\u0E19\u0E15\u0E31\u0E27!</size>"
+    englishVoice: {fileID: 8300000, guid: 9501412512089d24e936938c3fcc41e9, type: 3}
+    thaiVoice: {fileID: 8300000, guid: 1ad3f4a5b47109543b5386d0020abef6, type: 3}
+    secondEnglish: 
+    secondThai: 
+    englishSecondAt: 0
+    thaiSecondAt: 0
+    voiceOnly: 0
+  - english: '<size=20>Grab food from
+
+      the kitchen and
+
+      serve each table
+
+      the
+      right order.</size>'
+    thai: "<size=26.5>\u0E2B\u0E22\u0E34\u0E1A\u0E2D\u0E32\u0E2B\u0E32\u0E23\u0E17\u0E35\u0E48\u0E04\u0E23\u0E31\u0E27\n\u0E44\u0E1B\u0E40\u0E2A\u0E34\u0E23\u0E4C\u0E1F\u0E15\u0E32\u0E21\u0E42\u0E15\u0E4A\u0E30\n\u0E43\u0E2B\u0E49\u0E15\u0E23\u0E07\u0E2D\u0E2D\u0E40\u0E14\u0E2D\u0E23\u0E4C</size>"
+    englishVoice: {fileID: 8300000, guid: 843f90e760ca58d40ad6933fffe84ea8, type: 3}
+    thaiVoice: {fileID: 8300000, guid: 3cc5957b21ca7ba41b79854dbe94c0ea, type: 3}
+    secondEnglish: '<size=20>When customers
+
+      finish, collect
+
+      the money
+
+      at
+      the table!</size>'
+    secondThai: "<size=26.5>\u0E40\u0E21\u0E37\u0E48\u0E2D\u0E25\u0E39\u0E01\u0E04\u0E49\u0E32\u0E01\u0E34\u0E19\u0E40\u0E2A\u0E23\u0E47\u0E08\n\u0E40\u0E01\u0E47\u0E1A\u0E40\u0E07\u0E34\u0E19\u0E17\u0E35\u0E48\u0E42\u0E15\u0E4A\u0E30\u0E14\u0E49\u0E27\u0E22\u0E19\u0E30!</size>"
+    englishSecondAt: 3.28
+    thaiSecondAt: 3.34
+    voiceOnly: 0
+  - english: '<size=25>All set.
+
+      Let''s open up!</size>'
+    thai: "<size=36.5>\u0E04\u0E23\u0E1A\u0E41\u0E25\u0E49\u0E27!\n\u0E40\u0E1B\u0E34\u0E14\u0E23\u0E49\u0E32\u0E19\n\u0E01\u0E31\u0E19\u0E40\u0E25\u0E22!</size>"
+    englishVoice: {fileID: 8300000, guid: bd31fd647e9448e42bb25de8166e879e, type: 3}
+    thaiVoice: {fileID: 8300000, guid: 7aee840c308bffa4aae390ed6db9febc, type: 3}
+    secondEnglish: 
+    secondThai: 
+    englishSecondAt: 0
+    thaiSecondAt: 0
+    voiceOnly: 1

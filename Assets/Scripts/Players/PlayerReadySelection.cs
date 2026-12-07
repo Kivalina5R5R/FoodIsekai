@@ -22,6 +22,13 @@ namespace FoodIsekaiZ.Players
         [SerializeField] private ReadyPhaseGuide readyGuide;
         [SerializeField] private GameSoundPlayer soundPlayer;
 
+        [Header("Card Layout")]
+        // Cards per row: Player 1-4 fill the top row and Player 5-8 the one under it. Each row is
+        // centered on its own, and with one row only it sits at the cards' authored center.
+        [SerializeField, Min(1)] private int cardsPerRow = 4;
+        // Distance between card centers: x across a row, y between rows (Canvas units).
+        [SerializeField] private Vector2 cardSpacing = new Vector2(440f, 470f);
+
         private PlayerNumberSelection selection;
         private bool selectionRequested;
         private bool completed;
@@ -31,8 +38,7 @@ namespace FoodIsekaiZ.Players
         private readonly HashSet<int> observedTags = new HashSet<int>();
         private float rosterChangedAt;
         private PlayerReadyZone[] activeZones;
-        private float zoneCenter;
-        private float zoneSpacing;
+        private Vector2 zoneCenter;
         private bool rosterLocked;
         // At the arena the game waits for the launcher's START (the players have paid) before it starts.
         private bool waitForStartPress;
@@ -41,8 +47,8 @@ namespace FoodIsekaiZ.Players
         private readonly bool[] zoneOccupied = new bool[UWBPlayerSpawner.MaximumPlayers];
         private readonly bool[] zoneContested = new bool[UWBPlayerSpawner.MaximumPlayers];
         private readonly int[] zoneHoldStep = new int[UWBPlayerSpawner.MaximumPlayers];
-        // Card ticks climb D, E, F#, G, A, B and hold ticks F#, A, B: notes of the B minor intro music.
-        private static readonly float[] CardAppearPitches = { 1f, 1.122f, 1.26f, 1.335f, 1.498f, 1.682f };
+        // Card ticks climb D, E, F#, G, A, B, C#, D and hold ticks F#, A, B: notes of the B minor intro music.
+        private static readonly float[] CardAppearPitches = { 1f, 1.122f, 1.26f, 1.335f, 1.498f, 1.682f, 1.888f, 2f };
         private static readonly float[] HoldTickPitches = { 1f, 1.189f, 1.335f };
 
         public bool IsSelecting => selection != null && !completed;
@@ -166,7 +172,7 @@ namespace FoodIsekaiZ.Players
             }
             if (waitForStartPress && !startPressed) return;
             bool guideFinished = readyGuide == null || readyGuide.TryFinish();
-            if (!rosterLocked && (guideFinished || readyGuide.HasStartedExit))
+            if (!rosterLocked && (guideFinished || readyGuide.HasStartedClosing))
             {
                 playerSpawner.LockRoundParticipants(roundPlayers);
                 rosterLocked = true;
@@ -186,7 +192,7 @@ namespace FoodIsekaiZ.Players
             if (playerSpawner == null || !playerSpawner.SelectsPlayerNumberBeforeGameplay ||
                 readyRoot == null || zones == null || zones.Length < 1 || zones.Length > UWBPlayerSpawner.MaximumPlayers)
             {
-                FailConfiguration("Assign the selection spawner, ready root, and one numbered zone per player, up to six.");
+                FailConfiguration("Assign the selection spawner, ready root, and one numbered zone per player, up to eight.");
                 return false;
             }
             var players = playerSpawner.SpawnedPlayers;
@@ -237,10 +243,10 @@ namespace FoodIsekaiZ.Players
                 return false;
             }
             Array.Sort(zones, (left, right) => left.PlayerNumber.CompareTo(right.PlayerNumber));
-            var first = (RectTransform)zones[0].transform;
-            var last = (RectTransform)zones[zones.Length - 1].transform;
-            zoneCenter = (first.anchoredPosition.x + last.anchoredPosition.x) * .5f;
-            zoneSpacing = (last.anchoredPosition.x - first.anchoredPosition.x) / Mathf.Max(1, zones.Length - 1);
+            // The cards are laid out around the middle of their authored positions.
+            zoneCenter = Vector2.zero;
+            foreach (PlayerReadyZone zone in zones) zoneCenter += ((RectTransform)zone.transform).anchoredPosition;
+            zoneCenter /= zones.Length;
             ResizeReadyZones();
             for (int i = 0; i < roundPlayers.Count; i++) roundPlayers[i].ShowSelectionMarker(true);
             return true;
@@ -248,7 +254,7 @@ namespace FoodIsekaiZ.Players
 
         private void AddNewParticipants()
         {
-            if (rosterLocked || (readyGuide != null && readyGuide.HasStartedExit)) return;
+            if (rosterLocked || (readyGuide != null && readyGuide.HasStartedClosing)) return;
             int previousCount = roundPlayers.Count;
             foreach (UWBPlayerController player in playerSpawner.SpawnedPlayers)
             {
@@ -286,15 +292,24 @@ namespace FoodIsekaiZ.Players
                 else if (!selection.GetOwner(zones[i].PlayerNumber).HasValue) zones[i].gameObject.SetActive(true);
                 if (!included) continue;
                 activeZones[i] = zones[i];
-                var rect = (RectTransform)zones[i].transform;
-                Vector2 position = rect.anchoredPosition;
-                position.x = zoneCenter + (i - (activeZones.Length - 1) * .5f) * zoneSpacing;
-                rect.anchoredPosition = position;
+                ((RectTransform)zones[i].transform).anchoredPosition = CardPosition(i, activeZones.Length);
                 zones[i].RefreshSelectionBounds();
                 ResetZoneSound(i);
                 if (readyShown) zones[i].ShowProgress(selection.GetProgress(zones[i].PlayerNumber),
                     selection.GetOwner(zones[i].PlayerNumber), false);
             }
+        }
+
+        // Card index in rows of cardsPerRow, each row centered across, the rows centered top to bottom.
+        private Vector2 CardPosition(int index, int count)
+        {
+            int perRow = Mathf.Max(1, cardsPerRow);
+            int rowCount = (count + perRow - 1) / perRow;
+            int row = index / perRow;
+            int inRow = Mathf.Min(perRow, count - row * perRow);
+            float x = (index % perRow - (inRow - 1) * .5f) * cardSpacing.x;
+            float y = ((rowCount - 1) * .5f - row) * cardSpacing.y;
+            return zoneCenter + new Vector2(x, y);
         }
 
         private void ShowReady()

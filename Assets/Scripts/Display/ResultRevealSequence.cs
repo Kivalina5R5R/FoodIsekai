@@ -53,6 +53,15 @@ namespace FoodIsekaiZ.Display
         private GameSoundPlayer soundPlayer;
         // Timeline time of the previous update, so each sound plays once as its moment is crossed.
         private float previousTime = float.NegativeInfinity;
+        private bool startAnnounced;
+
+        // Raised on the first frame the reveal runs on screen, and again when its last row has landed.
+        public event System.Action RevealStarted;
+        public event System.Action RevealFinished;
+
+        // While true, the totals still count but the player rows (and the MVP badge) wait, so Lunar
+        // can finish introducing the MVP before the reveal.
+        public bool HoldBeforeRows { get; set; }
 
         // Starts the sequence; the counting begins once this panel is active, so it can be called behind the cover.
         public void Play(int service, int bonus, int total, IReadOnlyList<int> scoresByRow,
@@ -61,6 +70,7 @@ namespace FoodIsekaiZ.Display
             SetScoreTargets(service, bonus, total, scoresByRow, penalty, teamBonus);
             elapsed = 0f;
             previousTime = float.NegativeInfinity;
+            startAnnounced = false;
             if (soundPlayer == null) soundPlayer = FindFirstObjectByType<GameSoundPlayer>(FindObjectsInactive.Include);
             playing = true;
             if (isActiveAndEnabled) Apply();
@@ -102,8 +112,25 @@ namespace FoodIsekaiZ.Display
         private void LateUpdate()
         {
             if (!playing) return;
+            if (!startAnnounced)
+            {
+                startAnnounced = true;
+                RevealStarted?.Invoke();
+            }
             elapsed += Time.unscaledDeltaTime;
+            // Held rows stop just short of their moment, so they still come in on the next step.
+            if (HoldBeforeRows) elapsed = Mathf.Min(elapsed, startDelay + RowsStart() - 0.001f);
             Apply();
+            if (!playing) RevealFinished?.Invoke();
+        }
+
+        // Timeline moment the player rows start, after the service, penalty, bonus and total counts.
+        private float RowsStart()
+        {
+            float penaltyStart = serviceSeconds + stepPause;
+            float bonusStart = penaltyStart + (penaltyScore > 0 ? bonusSeconds + stepPause : 0f);
+            float totalStart = bonusStart + bonusSeconds + stepPause;
+            return totalStart + totalSeconds + stepPause;
         }
 
         private void Apply()

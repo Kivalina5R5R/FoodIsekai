@@ -32,6 +32,9 @@ namespace FoodIsekaiZ.Display
         [SerializeField, Range(0f, 1f)] private float farFootstepVolume = 0.15f;
         [SerializeField] private AudioClip bubbleClip;
         [SerializeField, Range(0f, 1f)] private float bubbleVolume = 0.6f;
+        // A breath between one line closing and the next one starting, so lines said one after
+        // another do not run into each other.
+        [SerializeField, Min(0f)] private float pauseBetweenLinesSeconds = 0.7f;
         private int footstepIndex;
         private Coroutine entrance;
         private Vector2 groundedPosition;
@@ -132,6 +135,7 @@ namespace FoodIsekaiZ.Display
         {
             HasOpenedDialogue = false;
             yield return AnimateDialogue(false);
+            if (pauseBetweenLinesSeconds > 0f) yield return new WaitForSecondsRealtime(pauseBetweenLinesSeconds);
             beforeOpen?.Invoke();
             UseDialogue(line);
             yield return AnimateDialogue(true);
@@ -446,7 +450,10 @@ namespace FoodIsekaiZ.Display
                 StopVoiceNow();
                 dialogueRect.localScale = dialogueScale * 0.05f;
                 dialogue.SetActive(true);
-                if (footstepSource != null && bubbleClip != null)
+                // A voice-only line hides the bubble's background, so it opens without the pop.
+                UnityEngine.UI.Graphic bubbleBackground = dialogue.GetComponent<UnityEngine.UI.Graphic>();
+                bool bubbleShown = bubbleBackground == null || bubbleBackground.enabled;
+                if (bubbleShown && footstepSource != null && bubbleClip != null)
                     footstepSource.PlayOneShot(bubbleClip, bubbleVolume * FortalArenaSettings.Sfx);
                 // Play the bubble's authored voice exactly when its reveal begins, at its authored level
                 // scaled by the launcher's effects level (fades and stops restore the authored level).
@@ -455,6 +462,7 @@ namespace FoodIsekaiZ.Display
                 {
                     dialogueVoice.volume = AuthoredVolume(dialogueVoice) * FortalArenaSettings.Sfx;
                     dialogueVoice.Play();
+                    Debug.Log($"[LunarVoice] Bubble ({dialogueVoice.clip.name})", this);
                 }
             }
             Vector3 from = dialogueRect.localScale;

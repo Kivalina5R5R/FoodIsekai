@@ -29,8 +29,8 @@ namespace FoodIsekaiZ.Players
     // Console lines start with [UWBPlayerSpawner].
     public sealed class UWBPlayerSpawner : MonoBehaviour
     {
-        // The wall and floor support up to six players at once.
-        public const int MaximumPlayers = 6;
+        // The wall and floor support up to eight players at once.
+        public const int MaximumPlayers = 8;
 
         [Header("Player Template")]
         [Tooltip("Required authored player prefab, including its plate and inventory display.")]
@@ -38,7 +38,7 @@ namespace FoodIsekaiZ.Players
         [SerializeField] private Transform playerParent;
         [SerializeField] private MealFoodDisplay mealFoodDisplay;
         [SerializeField] private bool spawnOnStart = true;
-        [Tooltip("Tags join without a number; the ready phase chooses Player 1-6 before gameplay. Off: each tag becomes the next free Player number.")]
+        [Tooltip("Tags join without a number; the ready phase chooses Player 1-8 before gameplay. Off: each tag becomes the next free Player number.")]
         [SerializeField] private bool selectPlayerNumberBeforeGameplay;
 
         [Header("Player Size")]
@@ -57,11 +57,13 @@ namespace FoodIsekaiZ.Players
             new Vector2(1.1f, -1.65f),
             new Vector2(3.3f, -1.65f),
             new Vector2(-4.4f, -1.65f),
-            new Vector2(4.4f, -1.65f)
+            new Vector2(4.4f, -1.65f),
+            new Vector2(-2.2f, -3.3f),
+            new Vector2(2.2f, -3.3f)
         };
 
         [Header("Simulation")]
-        [Tooltip("จำนวนผู้เล่นจำลอง 1-6 คน มีผลตอน Spawn / เริ่มเกมใหม่ เฉพาะโหมด Simulation")]
+        [Tooltip("จำนวนผู้เล่นจำลอง 1-8 คน มีผลตอน Spawn / เริ่มเกมใหม่ เฉพาะโหมด Simulation")]
         [SerializeField, Range(1, MaximumPlayers)] private int simulationPlayerCount = 4;
 
         [Header("Launcher Players")]

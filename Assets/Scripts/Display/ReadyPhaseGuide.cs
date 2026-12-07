@@ -14,30 +14,39 @@ namespace FoodIsekaiZ.Display
         [SerializeField, Range(0f, 1f)] private float standingWidthFraction = 0.55f;
         // The intro music fades out once Lunar has walked off.
         [SerializeField] private FoodIsekaiZBgmPlayer bgmPlayer;
-        // Where Lunar says "spot" (English) and "จุด" (Thai) in the line that tells players where to
-        // stand (her follow-up line when the bubble has one); the floor number spots appear at that word.
-        // Measured from Lunar_Eng_HowTo and Lunar_Thai_HowTo.
-        [SerializeField, Min(0f)] private float englishSpotSeconds = 6.6f;
-        [SerializeField, Min(0f)] private float thaiSpotSeconds = 7.2f;
         private NpcGuidePresentation instance;
+        // Her lines after the greeting, in one bubble: the number cards (I-02) follows on by itself;
+        // how to play (I-03) and "All set" (I-04) wait until every player is on a card, then play in order.
+        private const int FollowUpsBeforeEveryoneReady = 1;
         private GuideFollowUpLine followUp;
-        private bool followUpStarted;
+        private int nextFollowUp;
+        private bool closingLineStarted;
         private bool spawned;
         private bool exitRequested;
         private bool coverRequested;
         private Vector2 exitPosition;
-        public bool HasStartedExit => exitRequested;
 
-        // The floor number spots appear when Lunar says "spot" / "จุด", or once she has finished speaking.
-        // With a follow-up line, that is the line that names the spots.
+        // True from her first line after everyone is ready (or her exit when she has none): the roster is complete.
+        public bool HasStartedClosing => closingLineStarted || exitRequested;
+
+        // The floor number cards appear as she opens her first follow-up, which names them; without
+        // follow-ups, once she has finished speaking.
         public bool IsReadyForSelection => guidePrefab == null ||
-            (instance != null && (followUp == null || (followUpStarted && instance.HasOpenedDialogue)) &&
-             (instance.HasFinishedSpeaking || HasReachedSpotWord()));
+            (instance != null && (FollowUpCount == 0
+                ? instance.HasFinishedSpeaking
+                : nextFollowUp > 0 && instance.HasOpenedDialogue));
 
-        private bool HasReachedSpotWord()
+        private int FollowUpCount => followUp != null ? followUp.Count : 0;
+
+        // The follow-ups said in a row after the greeting, before the players are ready.
+        private int SequenceEnd => Mathf.Min(FollowUpsBeforeEveryoneReady, FollowUpCount);
+
+        private bool IsSpeakingOnScreen => instance != null && instance.gameObject.activeInHierarchy &&
+            !instance.HasFinishedSpeaking;
+
+        private void SayFollowUp(int index)
         {
-            float cue = FoodIsekaiZ.Localization.GameLanguage.IsThai ? thaiSpotSeconds : englishSpotSeconds;
-            return instance.VoiceSeconds >= cue;
+            instance.SayNext(followUp.gameObject, () => followUp.ShowFollowUp(index));
         }
 
         // Ready selection waits for this departure before releasing gameplay.
@@ -46,8 +55,17 @@ namespace FoodIsekaiZ.Display
             if (!exitRequested)
             {
                 // Let Lunar finish her voiced intro; walking out would cut the line off.
-                if (instance != null && instance.gameObject.activeInHierarchy && !instance.HasFinishedSpeaking)
+                if (IsSpeakingOnScreen) return false;
+                // Once every player is ready she says her remaining lines one after another,
+                // after the lines before it.
+                if (nextFollowUp < FollowUpCount && instance != null && instance.gameObject.activeInHierarchy)
+                {
+                    if (nextFollowUp < SequenceEnd) return false;
+                    closingLineStarted = true;
+                    SayFollowUp(nextFollowUp);
+                    nextFollowUp++;
                     return false;
+                }
                 exitRequested = true;
                 if (instance != null) instance.WalkOut(exitPosition);
             }
@@ -72,12 +90,12 @@ namespace FoodIsekaiZ.Display
                 return;
             }
             // After her greeting, and once the launcher's START is pressed (at once without a launcher),
-            // she says how to play in the same bubble.
-            if (spawned && followUp != null && !followUpStarted && instance != null &&
+            // she names the number cards in the same bubble; TryFinish says the rest once everyone is ready.
+            if (spawned && instance != null && nextFollowUp < SequenceEnd && !closingLineStarted &&
                 instance.HasFinishedSpeaking && selection.HasStartGoAhead)
             {
-                followUpStarted = true;
-                instance.SayNext(followUp.gameObject, followUp.ShowFollowUp);
+                SayFollowUp(nextFollowUp);
+                nextFollowUp++;
             }
             // Lunar walks out and speaks as soon as the intro ends, before any player is on the floor;
             // the number cards wait for her and for the launcher's START (PlayerReadySelection).

@@ -60,6 +60,9 @@ namespace FoodIsekaiZ.Audio
             speakingVoices = Mathf.Max(0, speakingVoices + (speaking ? 1 : -1));
         }
 
+        // True while any of Lunar's lines is audible, on screen or off, so a new line can wait its turn.
+        public static bool IsVoiceSpeaking => speakingVoices > 0;
+
         // The menu transition calls this when its page starts covering and when it lifts again.
         public static void SetSceneTransition(bool covering) => sceneTransition = covering;
 

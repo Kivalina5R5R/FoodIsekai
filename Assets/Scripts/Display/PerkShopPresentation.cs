@@ -27,6 +27,9 @@ namespace FoodIsekaiZ.Display
         [SerializeField] private SmallPerkPurchasePresentation smallPurchases;
         [SerializeField] private TMP_Text walletText;
         [SerializeField] private PerkShopNotice closingNotice;
+        // Lunar's reactions in the shop: a purchase (P-03), coins running out (P-04) and a break
+        // where nobody bought anything (P-05). She stays until they are said.
+        [SerializeField] private LunarVoice lunarVoice;
         // How long the coin number takes to run down to the new balance after a purchase.
         [SerializeField, Min(0.1f)] private float walletCountSeconds = 1f;
         private TMP_Text countdownText;
@@ -46,6 +49,8 @@ namespace FoodIsekaiZ.Display
         // Set when the break ends because nothing is left to buy; its message plays before the guide leaves.
         private bool endedEarly;
         private bool closingNoticeShown;
+        private bool boughtThisBreak;
+        private bool purchaseAnimating;
         private float displayedCoins;
         private float coinsPerSecond;
         private int targetCoins;
@@ -112,6 +117,8 @@ namespace FoodIsekaiZ.Display
             }
             endedEarly = false;
             closingNoticeShown = false;
+            boughtThisBreak = false;
+            purchaseAnimating = false;
             if (closingNotice != null) closingNotice.Hide();
             targetCoins = gameManager.TotalBankedMoney;
             displayedCoins = targetCoins;
@@ -135,12 +142,14 @@ namespace FoodIsekaiZ.Display
         {
             // Runs while closing too, so the last purchase is still seen leaving the wallet.
             UpdateWallet();
+            TrackPurchaseAnimation();
             if (closing || session == null || !session.IsOpen) return;
             if (!entranceStarted)
             {
                 if (menuTransition != null && menuTransition.IsVisible) return;
                 entranceStarted = true;
                 guide.gameObject.SetActive(true);
+                guide.transform.Find("TextPerk")?.GetComponent<PerkGuideLine>()?.Show(bigShop);
                 guide.UsePerkDialogue(true);
                 guide.WalkIn(guideStart.anchoredPosition, guideDestination.anchoredPosition, guideStage.rect.width);
             }
@@ -238,6 +247,7 @@ namespace FoodIsekaiZ.Display
                 {
                     if (session.TryBuy(i, candidate))
                     {
+                        boughtThisBreak = true;
                         PlayerSessionLog.RecordPerkPurchase(session.Offers[i].Id, session.Offers[i].Price, candidate,
                             gameManager.NextWaveName, bigShop, gameManager.TotalBankedMoney);
                         soundPlayer?.TryPlay(GameSoundCue.SmallPerkPurchase, true);
@@ -278,6 +288,15 @@ namespace FoodIsekaiZ.Display
             if (walletText.text != text) walletText.text = text;
         }
 
+        // Lunar says "Got it! The magic is working!" once the purchase animation has finished; buys made
+        // while it plays share one line.
+        private void TrackPurchaseAnimation()
+        {
+            bool animating = smallPurchases != null && smallPurchases.IsPlaying;
+            if (purchaseAnimating && !animating) lunarVoice?.Say(LunarVoiceLine.ShopPurchased);
+            purchaseAnimating = animating;
+        }
+
         // The closing line waits for the purchase animation, which covers the wall.
         private bool IsClosingNoticeRead()
         {
@@ -285,8 +304,13 @@ namespace FoodIsekaiZ.Display
             if (!closingNoticeShown)
             {
                 if (smallPurchases != null && smallPurchases.IsPlaying) return false;
+                // Her purchase line comes before the out-of-coins line.
+                TrackPurchaseAnimation();
                 closingNoticeShown = true;
-                closingNotice.Show(session.HasUnboughtOffer);
+                bool outOfCoins = session.HasUnboughtOffer;
+                closingNotice.Show(outOfCoins);
+                // The big shop also ends after its one purchase; that is not running out of coins.
+                if (outOfCoins) lunarVoice?.Say(LunarVoiceLine.ShopOutOfCoins);
             }
             return closingNotice.HasBeenRead;
         }
@@ -300,9 +324,14 @@ namespace FoodIsekaiZ.Display
                 foreach (PerkCardSlot slot in slots) slot.Hide();
                 foreach (PerkFloorZone zone in zones) zone.Hide();
                 if (countdownText != null) countdownText.text = "00";
+                // The break ran out with nothing bought.
+                if (!endedEarly && !boughtThisBreak && selectionStarted)
+                    lunarVoice?.Say(LunarVoiceLine.ShopNothingBought);
             }
             if (!IsClosingNoticeRead()) return false;
             if (smallPurchases != null && smallPurchases.IsPlaying) return false;
+            // She finishes her shop line before she turns to leave.
+            if (!departureStarted && lunarVoice != null && lunarVoice.IsBusy) return false;
             // The closing line, the coins and the guide's speech bubble all leave together.
             if (!departureStarted)
             {
