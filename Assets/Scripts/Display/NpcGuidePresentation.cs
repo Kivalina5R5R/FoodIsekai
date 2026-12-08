@@ -89,7 +89,10 @@ namespace FoodIsekaiZ.Display
             foreach (GameObject line in new[] { introDialogue, perkDialogue })
             {
                 AudioSource voice = line != null ? line.GetComponent<AudioSource>() : null;
-                if (voice != null) voice.volume *= voiceVolume;
+                if (voice == null) continue;
+                voice.volume *= voiceVolume;
+                // Volume stops at 1, so the extra loudness comes from a gain on the source itself.
+                FoodIsekaiZ.Audio.LunarVoiceGain.Apply(voice, config.lunarVoiceBoostDb);
             }
             dialogueRect = dialogue != null ? dialogue.transform as RectTransform : null;
             if (dialogueRect != null) dialogueScale = dialogueRect.localScale;

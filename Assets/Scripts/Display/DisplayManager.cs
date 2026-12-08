@@ -145,6 +145,17 @@ namespace FoodIsekaiZ.Display
             // window to the startup monitor, or to the floor when there is none, every launch.
             int floorMonitor = FindFloorMonitor(layout);
             int startupMonitor = useStartupMonitor ? FindStartupMonitor(layout, floorMonitor) : -1;
+            // Unity numbers its displays once, when the game opens, and moving the main window later
+            // does not renumber them. When the game opened on the floor (the Windows main display), the
+            // floor is Unity display 0 and no other display can draw it, so the floor stays the main
+            // window. Make the PC monitor the Windows main display so the game opens there instead.
+            int floorOutput = floorMonitor >= 0 ? FindOutputBySize(layout[floorMonitor]) : -1;
+            if (startupMonitor >= 0 && floorOutput < 1)
+            {
+                Debug.LogWarning("[DisplayManager] The game opened on the floor monitor, so the floor stays the " +
+                    "main window. Set the PC monitor as the Windows main display to open on it.", this);
+                startupMonitor = -1;
+            }
             bool floorIsMain = startupMonitor < 0;
             int mainMonitor = floorIsMain ? floorMonitor : startupMonitor;
             if (mainMonitor >= 0 && !layout[mainMonitor].Equals(Screen.mainWindowDisplayInfo))
@@ -169,7 +180,7 @@ namespace FoodIsekaiZ.Display
             Debug.Log($"[DisplayManager] Main window ({(floorIsMain ? "floor" : "startup")}) is on " +
                 $"\"{Screen.mainWindowDisplayInfo.name}\"", this);
 
-            FindOutputs(floorIsMain);
+            FindOutputs(floorIsMain, floorOutput);
             if (!floorIsMain)
             {
                 CreateStartupCamera(DisplayOutput.FloorDisplayIndex);
@@ -282,7 +293,7 @@ namespace FoodIsekaiZ.Display
         // Display.displays[0] is the main window. When it is the floor, the wall takes the other output
         // closest to its shape; when it is the startup monitor, the floor takes the output shaped most
         // like it and the wall the closest of the rest.
-        private void FindOutputs(bool floorIsMain)
+        private void FindOutputs(bool floorIsMain, int floorOutput)
         {
             var displays = UnityEngine.Display.displays;
             for (int i = 0; i < displays.Length; i++)
@@ -293,11 +304,23 @@ namespace FoodIsekaiZ.Display
             floorDisplayIndex = DisplayOutput.FloorDisplayIndex;
             if (!floorIsMain)
             {
-                int floor = FindOutput(floorDisplayResolution, -1);
+                int floor = floorOutput >= 1 ? floorOutput : FindOutput(floorDisplayResolution, -1);
                 if (floor >= 1) floorDisplayIndex = floor;
                 else Debug.LogWarning("[DisplayManager] No output for the floor; it stays on the main window", this);
             }
             wallDisplayIndex = FindOutput(sideDisplayResolution, floorDisplayIndex);
+        }
+
+        // The Unity display, other than the main window, whose monitor has exactly this monitor's size,
+        // or -1 when there is none.
+        private static int FindOutputBySize(DisplayInfo monitor)
+        {
+            var displays = UnityEngine.Display.displays;
+            for (int i = 1; i < displays.Length; i++)
+            {
+                if (displays[i].systemWidth == monitor.width && displays[i].systemHeight == monitor.height) return i;
+            }
+            return -1;
         }
 
         private static int FindOutput(Vector2Int resolution, int taken)

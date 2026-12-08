@@ -69,6 +69,9 @@ namespace FoodIsekaiZ.Configuration
         // every gameplay sound effect, and Lunar's spoken lines.
         public float soundEffectsVolume = 1f;
         public float lunarVoiceVolume = 1f;
+        // Extra loudness for every Lunar line in dB, past what a volume of 1 can give. Loud peaks are
+        // rounded off rather than clipped. 0 turns the boost off.
+        public float lunarVoiceBoostDb = 8f;
 
         // Level from 0 to 1 of Lunar's footsteps at her standing spot; steps further away stay
         // proportionally quieter, as set on the guide.

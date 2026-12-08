@@ -6,6 +6,7 @@
     "introMusicVolume": 0.4,
     "soundEffectsVolume": 1.0,
     "lunarVoiceVolume": 1.0,
+    "lunarVoiceBoostDb": 8,
     "lunarFootstepVolume": 0.3,
     "voiceDuckLevel": 0.4,
     "voiceDuckDownSeconds": 1.2,

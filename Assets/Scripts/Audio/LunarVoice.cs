@@ -91,6 +91,8 @@ namespace FoodIsekaiZ.Audio
             GameFlowConfig config = GameFlowConfig.Load();
             authoredVolume = source.volume * Mathf.Clamp01(config.lunarVoiceVolume);
             preDuckSeconds = Mathf.Max(0f, config.voicePreDuckSeconds);
+            // Volume stops at 1, so the extra loudness comes from a gain on the source itself.
+            LunarVoiceGain.Apply(source, config.lunarVoiceBoostDb);
         }
 
         // Queues the line; it plays once nothing else of hers is audible. Finished runs when it ends
