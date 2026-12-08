@@ -47,6 +47,8 @@ namespace FoodIsekaiZ.Players
         private bool baseScaleCaptured;
         private bool selectingPlayerNumber;
         private bool selectionMarkerVisible;
+        // Set once the tag holds a player number, so a ready player already shows the serving plate.
+        private bool hasPlayerNumber;
 
         public int PlayerId => playerId;
         public int TagId => tagId;
@@ -60,6 +62,7 @@ namespace FoodIsekaiZ.Players
             playerId = 0;
             selectingPlayerNumber = true;
             selectionMarkerVisible = false;
+            hasPlayerNumber = false;
             SetTagId(newTagId);
             gameObject.name = $"Unassigned_Tag{tagId}";
             SetPlayerMarkerVisible(true);
@@ -270,6 +273,8 @@ namespace FoodIsekaiZ.Players
             SetTagId(newTagId);
 
             gameObject.name = $"Player{playerId:00}_Tag{tagId}";
+            hasPlayerNumber = true;
+            SetPlayerMarkerVisible(!useUwbTracking || isTracking);
         }
 
         public void SetPlayerScale(float newScale)
@@ -291,8 +296,10 @@ namespace FoodIsekaiZ.Players
 
         private void SetPlayerMarkerVisible(bool visible)
         {
-            bool showPlate = visible && !selectingPlayerNumber;
-            bool showCircle = visible && selectingPlayerNumber && selectionMarkerVisible;
+            // A player who claimed a number swaps the cream selection circle for the plate.
+            bool ready = !selectingPlayerNumber || hasPlayerNumber;
+            bool showPlate = visible && ready;
+            bool showCircle = visible && !ready && selectionMarkerVisible;
             if (markerTransition != null)
             {
                 markerTransition.SetVisible(showPlate, showCircle);

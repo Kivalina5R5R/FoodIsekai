@@ -566,7 +566,8 @@ namespace FoodIsekaiZ.Gameplay
             return true;
         }
 
-        private void RestartRound()
+        // Also used by the admin menu to restart the round at once.
+        public void RestartRound()
         {
             Scene restartScene = SceneManager.GetActiveScene();
             // Include a System object persisted by an earlier script version in the scene unload.

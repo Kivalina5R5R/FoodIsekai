@@ -34,8 +34,36 @@ namespace FoodIsekaiZ.Configuration
 
         // Music levels from 0 to 1. The game BGM plays during service; the intro music plays from
         // the start of the scene until Lunar has finished the introduction.
-        public float bgmVolume = 0.6f;
+        public float bgmVolume = 0.45f;
         public float introMusicVolume = 0.4f;
+
+        // Music under Lunar's voice: the level it dips to (0 to 1), how fast it dips and comes back,
+        // how long it dips before her line starts so the first word is clear, and the low-pass cutoff
+        // in Hz that takes the music's highs away while she talks (0 turns the filter off).
+        public float voiceDuckLevel = 0.4f;
+        public float voiceDuckDownSeconds = 1.2f;
+        public float voiceDuckUpSeconds = 1.5f;
+        // How long the music stays down after her last line, so close lines share one dip.
+        public float voiceDuckHoldSeconds = 2f;
+        public float voicePreDuckSeconds = 0.6f;
+        public float voiceMusicLowPassHz = 5000f;
+        // While Lunar talks, sound effects ease down by this many dB on the music's dip curve and ease
+        // back after it (0 leaves them as they are).
+        public float voiceSfxDuckDb = -6f;
+
+        // Lunar's hints during the meals (H-01 to H-07). hintGapSeconds is the quiet time after one hint
+        // ends before any other may start; hintWaitSeconds is how long a hint that comes while she is
+        // talking may wait for her. Each repeatable hint has its own wait before it can play again
+        // (Cooldown, in seconds) and, where set, a most-per-round count (Max; 0 means no limit).
+        public float hintGapSeconds = 8f;
+        public float hintWaitSeconds = 3f;
+        public float hintGrabFoodCooldown = 40f;
+        public int hintGrabFoodMax = 3;
+        public float hintWrongDishCooldown = 15f;
+        public float hintCustomerLeftCooldown = 20f;
+        public float hintManyOrdersCooldown = 25f;
+        public float hintMoneyPilingCooldown = 40f;
+        public int hintMoneyPilingMax = 3;
 
         // Multipliers from 0 to 1 applied on top of the scene's own levels:
         // every gameplay sound effect, and Lunar's spoken lines.

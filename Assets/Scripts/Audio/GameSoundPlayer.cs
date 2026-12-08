@@ -65,6 +65,9 @@ namespace FoodIsekaiZ.Audio
             new System.Collections.Generic.Dictionary<AudioSource, float>();
         // Levels from StreamingAssets/GameFlowConfig.json; listed sounds replace the scene's gain.
         private float configEffectsVolume = 1f;
+        // While Lunar is talking the effects sit this many dB lower, so she stays on top. They ease down
+        // and back on the music's voice-dip curve instead of jumping.
+        private float voiceSfxDuckDb;
         private readonly System.Collections.Generic.Dictionary<GameSoundCue, float> configGainsDb =
             new System.Collections.Generic.Dictionary<GameSoundCue, float>();
 
@@ -72,6 +75,8 @@ namespace FoodIsekaiZ.Audio
         {
             var config = FoodIsekaiZ.Configuration.GameFlowConfig.Load();
             configEffectsVolume = Mathf.Clamp01(config.soundEffectsVolume);
+            voiceSfxDuckDb = Mathf.Min(0f, config.voiceSfxDuckDb);
+            RememberAuthoredVolumes();
             configGainsDb.Clear();
             if (config.soundEffectGainsDb == null) return;
             foreach (var entry in config.soundEffectGainsDb)
@@ -117,10 +122,37 @@ namespace FoodIsekaiZ.Audio
             voice.Stop();
             voice.pitch = Mathf.Clamp(pitch, .5f, 2f);
             activeCues[voice] = cue;
+            ApplyVoiceDuck(voice);
             // The launcher's effects level (Fortal Arena settings) scales the authored mix of each cue.
             float level = Mathf.Clamp01(masterVolume) * configEffectsVolume * Mathf.Pow(10f, (GetGainDb(cue) + extraGainDb) / 20f);
             voice.PlayOneShot(clips[index], level * FortalArenaSettings.Sfx);
             return true;
+        }
+
+        private void Update()
+        {
+            if (voices == null) return;
+            foreach (AudioSource voice in voices)
+            {
+                if (voice == null || fadingVoices.ContainsKey(voice)) continue;
+                ApplyVoiceDuck(voice);
+            }
+        }
+
+        // Each pool voice keeps its scene volume; the voice dip only scales it.
+        private void RememberAuthoredVolumes()
+        {
+            if (voices == null) return;
+            foreach (AudioSource voice in voices)
+                if (voice != null && !voiceVolumes.ContainsKey(voice)) voiceVolumes[voice] = voice.volume;
+        }
+
+        // The dip moves in decibels along the music's eased curve, so playing sounds lower smoothly too.
+        private void ApplyVoiceDuck(AudioSource voice)
+        {
+            if (!voiceVolumes.TryGetValue(voice, out float authored)) return;
+            float duckDb = voiceSfxDuckDb * FoodIsekaiZBgmPlayer.VoiceDuckDepth;
+            voice.volume = authored * Mathf.Pow(10f, duckDb / 20f);
         }
 
         // Stops only matching effect voices, leaving music and unrelated gameplay sounds alone.

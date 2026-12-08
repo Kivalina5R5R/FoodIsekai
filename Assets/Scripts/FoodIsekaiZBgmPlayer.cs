@@ -36,21 +36,44 @@ namespace FoodIsekaiZ.Audio
         [SerializeField, Min(0f)] private float introStartSeconds = 7.21f;
 
         [Header("Voice Ducking")]
-        // Music dips under Lunar's voice lines so speech stays clear, then returns smoothly.
-        [SerializeField, Range(0f, 1f)] private float voiceDuckLevel = 0.45f;
-        [SerializeField, Min(0.01f)] private float voiceDuckSeconds = 0.35f;
+        // Music dips under Lunar's voice lines so speech stays clear: it eases down before she speaks and
+        // comes back slowly. GameFlowConfig.json replaces these values.
+        [SerializeField, Range(0f, 1f)] private float voiceDuckLevel = 0.4f;
+        [SerializeField, Min(0.01f)] private float voiceDuckDownSeconds = 1.2f;
+        [SerializeField, Min(0.01f)] private float voiceDuckUpSeconds = 1.5f;
+        // The music stays down this long after her last line ends, so lines close together share one
+        // dip instead of the music rising and falling between them.
+        [SerializeField, Min(0f)] private float voiceDuckHoldSeconds = 2f;
+        // While she talks, a low-pass filter on the music moves down to this cutoff in Hz, following
+        // the dip, so her voice is not masked by the music's highs. 0 turns the filter off.
+        [SerializeField, Min(0f)] private float voiceMusicLowPassHz = 5000f;
 
         [Header("Scene Transitions")]
         // Music fades down while the menu page covers a scene change and fades back as it lifts.
         [SerializeField, Range(0f, 1f)] private float sceneTransitionLevel = 0.35f;
         [SerializeField, Min(0.01f)] private float sceneTransitionFadeSeconds = 0.5f;
 
+        // The cutoff with no voice playing: above hearing, so the filter changes nothing.
+        private const float OpenLowPassHz = 22000f;
+
         private static int speakingVoices;
         private static bool sceneTransition;
+        // The eased voice dip shared with the sound effects, so they lower and return on the same curve.
+        private static float sharedDuckDepth;
+        private AudioLowPassFilter lowPass;
         private float transitionDip = 1f;
+        // How far into the scene-transition dip the music is, from 0 to 1, moving at an even pace.
+        private float transitionProgress;
         private float baseVolume;
         private float fade = 1f;
         private float duck = 1f;
+        // How far into the voice dip the music is, from 0 (no dip) to 1 (fully down). It moves at an
+        // even pace and is eased into the volume, so the dip starts and ends gently.
+        private float duckProgress;
+        // duckProgress after easing: how deep the volume dip and the low-pass are right now.
+        private float duckDepth;
+        // The last time any of her lines was audible; the dip holds for a while after it.
+        private float lastVoiceAt = float.NegativeInfinity;
         private Coroutine introFade;
         private Coroutine fadeIn;
 
@@ -66,14 +89,23 @@ namespace FoodIsekaiZ.Audio
         // The menu transition calls this when its page starts covering and when it lifts again.
         public static void SetSceneTransition(bool covering) => sceneTransition = covering;
 
+        // From 0 (no voice dip) to 1 (fully down), already eased; sound effects follow it.
+        public static float VoiceDuckDepth => sharedDuckDepth;
+
         private void Awake()
         {
             speakingVoices = 0;
             sceneTransition = false;
+            sharedDuckDepth = 0f;
             // StreamingAssets/GameFlowConfig.json sets both music levels for this round.
             var config = FoodIsekaiZ.Configuration.GameFlowConfig.Load();
             volume = Mathf.Clamp01(config.bgmVolume);
             introVolume = Mathf.Clamp01(config.introMusicVolume);
+            voiceDuckLevel = Mathf.Clamp01(config.voiceDuckLevel);
+            voiceDuckDownSeconds = Mathf.Max(0.01f, config.voiceDuckDownSeconds);
+            voiceDuckUpSeconds = Mathf.Max(0.01f, config.voiceDuckUpSeconds);
+            voiceMusicLowPassHz = Mathf.Max(0f, config.voiceMusicLowPassHz);
+            voiceDuckHoldSeconds = Mathf.Max(0f, config.voiceDuckHoldSeconds);
             ResolveAudioSource();
             if (audioSource == null)
             {
@@ -82,6 +114,7 @@ namespace FoodIsekaiZ.Audio
             }
 
             ConfigureAudioSource();
+            ConfigureLowPass();
 
             if (playOnStart && !waitForStartup && bgmClip != null)
             {
@@ -122,11 +155,42 @@ namespace FoodIsekaiZ.Audio
         private void Update()
         {
             if (audioSource == null) return;
-            float target = speakingVoices > 0 ? voiceDuckLevel : 1f;
-            duck = Mathf.MoveTowards(duck, target, Time.unscaledDeltaTime / voiceDuckSeconds);
-            float dipTarget = sceneTransition ? sceneTransitionLevel : 1f;
-            transitionDip = Mathf.MoveTowards(transitionDip, dipTarget, Time.unscaledDeltaTime / sceneTransitionFadeSeconds);
+            if (speakingVoices > 0) lastVoiceAt = Time.unscaledTime;
+            bool speaking = Time.unscaledTime - lastVoiceAt < voiceDuckHoldSeconds;
+            float seconds = speaking ? voiceDuckDownSeconds : voiceDuckUpSeconds;
+            duckProgress = Mathf.MoveTowards(duckProgress, speaking ? 1f : 0f, Time.unscaledDeltaTime / seconds);
+            // Both directions use the same S-curve, so the dip eases in as gently as it eases out.
+            duckDepth = Mathf.SmoothStep(0f, 1f, duckProgress);
+            sharedDuckDepth = duckDepth;
+            // The dip moves evenly in decibels, the way loudness is heard, so no part of it sounds like a drop.
+            float duckDb = Mathf.Lerp(0f, 20f * Mathf.Log10(Mathf.Max(0.001f, voiceDuckLevel)), duckDepth);
+            duck = Mathf.Pow(10f, duckDb / 20f);
+            transitionProgress = Mathf.MoveTowards(transitionProgress, sceneTransition ? 1f : 0f,
+                Time.unscaledDeltaTime / sceneTransitionFadeSeconds);
+            transitionDip = Mathf.Lerp(1f, sceneTransitionLevel, Mathf.SmoothStep(0f, 1f, transitionProgress));
             ApplyVolume();
+            ApplyLowPass();
+        }
+
+        // The filter sits on the music's own GameObject; with the cutoff set to 0 there is none.
+        private void ConfigureLowPass()
+        {
+            if (voiceMusicLowPassHz <= 0f) return;
+            GameObject musicObject = audioSource.gameObject;
+            lowPass = musicObject.GetComponent<AudioLowPassFilter>();
+            if (lowPass == null) lowPass = musicObject.AddComponent<AudioLowPassFilter>();
+            // Always on, open above hearing when she is silent: switching the filter on and off clicks.
+            lowPass.cutoffFrequency = OpenLowPassHz;
+            lowPass.enabled = true;
+        }
+
+        // Follows the voice dip: open with no voice, at the configured cutoff at the full dip. The
+        // cutoff moves on a log scale so the change sounds even all the way down.
+        private void ApplyLowPass()
+        {
+            if (lowPass == null) return;
+            float logCutoff = Mathf.Lerp(Mathf.Log(OpenLowPassHz), Mathf.Log(voiceMusicLowPassHz), duckDepth);
+            lowPass.cutoffFrequency = Mathf.Exp(logCutoff);
         }
 
         // The launcher's music level (Fortal Arena settings) scales the authored mix; it is read every
@@ -183,6 +247,8 @@ namespace FoodIsekaiZ.Audio
                 PlayWithFadeIn();
             }
         }
+
+        private void OnDestroy() => sharedDuckDepth = 0f;
 
         private void OnValidate()
         {

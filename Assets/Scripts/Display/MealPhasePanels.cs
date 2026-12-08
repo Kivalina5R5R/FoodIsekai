@@ -30,6 +30,8 @@ namespace FoodIsekaiZ.Display
         private readonly GameObject[] resultRows = new GameObject[UWBPlayerSpawner.MaximumPlayers];
         private ResultRowLayout resultLayout;
         private readonly List<int> rankedPlayerIds = new List<int>();
+        // The names and row count the result names were last sized for, so they are sized again only on a change.
+        private string fittedResultNames;
 
         private readonly Dictionary<GameObject, bool> previousVisibility = new Dictionary<GameObject, bool>();
         private readonly Dictionary<Transform, Vector3> floorSlideOrigins = new Dictionary<Transform, Vector3>();
@@ -379,6 +381,19 @@ namespace FoodIsekaiZ.Display
             else panel.SetActive(visible);
         }
 
+        // The customer's name, or "Player N" when the launcher has none or the label's font cannot draw
+        // every letter of it (an emoji would otherwise show as empty boxes).
+        private static string ResultName(TMP_Text label, int playerId)
+        {
+            string fallback = $"Player {playerId}";
+            string name = CustomerNames.ForPlayer(playerId, fallback, 12);
+            TMP_FontAsset font = label.font;
+            // A name that was only emoji comes from the launcher kit as "PlayerN"; it reads "Player N" here too.
+            if (name == $"Player{playerId}") return fallback;
+            if (font == null || name == fallback) return name;
+            return font.HasCharacters(name, out uint[] _, true, true) ? name : fallback;
+        }
+
         private void RefreshResults()
         {
             bool animateScores = resultReveal != null && resultReveal.enabled;
@@ -397,6 +412,7 @@ namespace FoodIsekaiZ.Display
             // Arrange the rows for this many players before the reveal records their places.
             resultLayout?.Apply(Mathf.Min(rankedPlayerIds.Count, resultRows.Length));
             rowScores.Clear();
+            string shownNames = "";
             for (int i = 0; i < resultRows.Length; i++)
             {
                 bool hasPlayer = i < rankedPlayerIds.Count;
@@ -404,8 +420,18 @@ namespace FoodIsekaiZ.Display
                 int score = hasPlayer ? gameManager.GetPlayerScore(rankedPlayerIds[i]) : 0;
                 rowScores.Add(score);
                 if (!hasPlayer) continue;
-                if (resultNames[i] != null) resultNames[i].text = CustomerNames.ForPlayer(rankedPlayerIds[i], $"Player{rankedPlayerIds[i]}", 12);
+                if (resultNames[i] != null)
+                {
+                    resultNames[i].text = ResultName(resultNames[i], rankedPlayerIds[i]);
+                    shownNames += resultNames[i].text + "|";
+                }
                 if (!animateScores && resultScores[i] != null) resultScores[i].text = score.ToString();
+            }
+
+            if (shownNames != fittedResultNames)
+            {
+                fittedResultNames = shownNames;
+                SharedTextSize.Fit(resultNames, Mathf.Min(rankedPlayerIds.Count, resultNames.Length));
             }
 
             // With the reveal sequence, the scores count up from zero in order; it starts once per result screen.

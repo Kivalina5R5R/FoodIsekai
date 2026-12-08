@@ -256,7 +256,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1742095693692972246
 RectTransform:
   m_ObjectHideFlags: 0
@@ -444,7 +444,7 @@ MonoBehaviour:
   mainText: {fileID: 9200000000000000003}
   secondText: {fileID: 9200000000000000004}
   smallShop:
-    english: '<size=13.5>Break time! Use your
+    english: '<size=11.5>Break time! Use your
 
       coins on magic cards.
 
@@ -455,18 +455,18 @@ MonoBehaviour:
 
       <size=45%> </size>
 
-      or save
-      your coins for
+      <color=#A80C00>or
+      save your coins for
 
-      bonus points at the end!</size>'
+      bonus points at the end!</color></size>'
     thai: "<size=15.5>\u0E1E\u0E31\u0E01\u0E01\u0E48\u0E2D\u0E19\u0E19\u0E30!\n\u0E40\u0E2D\u0E32\u0E40\u0E07\u0E34\u0E19\u0E21\u0E32\u0E0B\u0E37\u0E49\u0E2D\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E40\u0E27\u0E17\u0E21\u0E19\u0E15\u0E23\u0E4C\u0E01\u0E31\u0E19\n\u0E22\u0E37\u0E19\u0E1A\u0E19\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E17\u0E35\u0E48\u0E2D\u0E22\u0E32\u0E01\u0E44\u0E14\u0E49\u0E04\u0E49\u0E32\u0E07\u0E44\u0E27\u0E49\n<size=45%>
-      </size>\n\u0E2B\u0E23\u0E37\u0E2D\u0E08\u0E30\u0E40\u0E01\u0E47\u0E1A\u0E40\u0E07\u0E34\u0E19\u0E44\u0E27\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E42\u0E1A\u0E19\u0E31\u0E2A\n\u0E15\u0E2D\u0E19\u0E08\u0E1A\u0E01\u0E47\u0E44\u0E14\u0E49\u0E19\u0E30!</size>"
+      </size>\n<color=#A80C00>\u0E2B\u0E23\u0E37\u0E2D\u0E08\u0E30\u0E40\u0E01\u0E47\u0E1A\u0E40\u0E07\u0E34\u0E19\u0E44\u0E27\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E42\u0E1A\u0E19\u0E31\u0E2A\n\u0E15\u0E2D\u0E19\u0E08\u0E1A\u0E01\u0E47\u0E44\u0E14\u0E49\u0E19\u0E30!</color></size>"
     secondEnglish: 
     secondThai: 
     englishVoice: {fileID: 8300000, guid: 5966e1f0fab7bad44916ab5f51978f8c, type: 3}
     thaiVoice: {fileID: 8300000, guid: 0067574d856aea04889a69154e309065, type: 3}
   bigShop:
-    english: '<size=17>These magic cards
+    english: '<size=15.5>These magic cards
 
       are extra special,
 
@@ -477,10 +477,11 @@ MonoBehaviour:
 
       <size=45%> </size>
 
-      Choose wisely!</size>'
+      <color=#A80C00>Choose
+      wisely!</color></size>'
     thai: "<size=19.5>\u0E23\u0E2D\u0E1A\u0E19\u0E35\u0E49\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E40\u0E27\u0E17\u0E21\u0E19\u0E15\u0E23\u0E4C\n\u0E1E\u0E34\u0E40\u0E28\u0E29\u0E2A\u0E38\u0E14\u0E46
       \u0E41\u0E15\u0E48\n\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E44\u0E14\u0E49\u0E43\u0E1A\u0E40\u0E14\u0E35\u0E22\u0E27\u0E19\u0E30\n<size=45%>
-      </size>\n\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E14\u0E35\u0E46!</size>"
+      </size>\n<color=#A80C00>\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E14\u0E35\u0E46!</color></size>"
     secondEnglish: 
     secondThai: 
     englishVoice: {fileID: 8300000, guid: 59020730c36abd342bdf285cc184d32e, type: 3}
@@ -520,7 +521,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -92, y: -95}
+  m_AnchoredPosition: {x: -1, y: -27}
   m_SizeDelta: {x: 210, y: 150}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7511955182420513301
@@ -551,7 +552,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '<size=13.5>Break time! Use your
+  m_text: '<size=11.5>Break time! Use your
 
     coins on magic cards.
 
@@ -562,10 +563,10 @@ MonoBehaviour:
 
     <size=45%> </size>
 
-    or save your
-    coins for
+    <color=#A80C00>or
+    save your coins for
 
-    bonus points at the end!</size>'
+    bonus points at the end!</color></size>'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}
   m_sharedMaterial: {fileID: -7075264514926555091, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}
@@ -650,7 +651,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FoodIsekaiZ.Localization.LocalizedText
   target: {fileID: 6564519002386325022}
-  english: '<size=13.5>Break time! Use your
+  english: '<size=11.5>Break time! Use your
 
     coins on magic cards.
 
@@ -661,12 +662,12 @@ MonoBehaviour:
 
     <size=45%> </size>
 
-    or save your
-    coins for
+    <color=#A80C00>or
+    save your coins for
 
-    bonus points at the end!</size>'
+    bonus points at the end!</color></size>'
   thai: "<size=15.5>\u0E1E\u0E31\u0E01\u0E01\u0E48\u0E2D\u0E19\u0E19\u0E30!\n\u0E40\u0E2D\u0E32\u0E40\u0E07\u0E34\u0E19\u0E21\u0E32\u0E0B\u0E37\u0E49\u0E2D\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E40\u0E27\u0E17\u0E21\u0E19\u0E15\u0E23\u0E4C\u0E01\u0E31\u0E19\n\u0E22\u0E37\u0E19\u0E1A\u0E19\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E17\u0E35\u0E48\u0E2D\u0E22\u0E32\u0E01\u0E44\u0E14\u0E49\u0E04\u0E49\u0E32\u0E07\u0E44\u0E27\u0E49\n<size=45%>
-    </size>\n\u0E2B\u0E23\u0E37\u0E2D\u0E08\u0E30\u0E40\u0E01\u0E47\u0E1A\u0E40\u0E07\u0E34\u0E19\u0E44\u0E27\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E42\u0E1A\u0E19\u0E31\u0E2A\n\u0E15\u0E2D\u0E19\u0E08\u0E1A\u0E01\u0E47\u0E44\u0E14\u0E49\u0E19\u0E30!</size>"
+    </size>\n<color=#A80C00>\u0E2B\u0E23\u0E37\u0E2D\u0E08\u0E30\u0E40\u0E01\u0E47\u0E1A\u0E40\u0E07\u0E34\u0E19\u0E44\u0E27\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E42\u0E1A\u0E19\u0E31\u0E2A\n\u0E15\u0E2D\u0E19\u0E08\u0E1A\u0E01\u0E47\u0E44\u0E14\u0E49\u0E19\u0E30!</color></size>"
   englishFont: {fileID: 11400000, guid: bec11c478a7a648418d96345a87bf8b0, type: 2}
   thaiFont: {fileID: 11400000, guid: be18c2e6e13ba8e4896d9ceabde6c14c, type: 2}
   thaiSizeScale: 1.18

@@ -48,9 +48,33 @@ namespace FoodIsekaiZ.Audio
         private Action currentFinished;
         private bool speaking;
         private float authoredVolume = 1f;
+        // The music starts dipping this long before each line, so her first word is not masked.
+        private float preDuckSeconds;
+        // When the current line's audio actually starts, after the pre-dip.
+        private float lineStartsAt;
 
         // True while she speaks here, has lines waiting, or talks in a speech bubble.
         public bool IsBusy => speaking || waiting.Count > 0 || FoodIsekaiZBgmPlayer.IsVoiceSpeaking;
+
+        // Seconds until she has finished her current line and every queued one: 0 when she is free
+        // now, -1 when only an on-screen bubble is talking, whose end this voice cannot know.
+        public float SecondsUntilFree
+        {
+            get
+            {
+                if (!speaking && waiting.Count == 0) return FoodIsekaiZBgmPlayer.IsVoiceSpeaking ? -1f : 0f;
+                if (!speaking && FoodIsekaiZBgmPlayer.IsVoiceSpeaking) return -1f;
+                float seconds = 0f;
+                if (speaking && source.clip != null)
+                    seconds = Mathf.Max(0f, lineStartsAt + source.clip.length - Time.unscaledTime);
+                foreach (Request request in waiting)
+                {
+                    AudioClip clip = FindClip(request.Line);
+                    if (clip != null) seconds += preDuckSeconds + clip.length;
+                }
+                return seconds;
+            }
+        }
 
         private void Awake()
         {
@@ -64,7 +88,9 @@ namespace FoodIsekaiZ.Audio
             source.playOnAwake = false;
             source.loop = false;
             // StreamingAssets/GameFlowConfig.json scales every Lunar line, like her bubble lines.
-            authoredVolume = source.volume * Mathf.Clamp01(GameFlowConfig.Load().lunarVoiceVolume);
+            GameFlowConfig config = GameFlowConfig.Load();
+            authoredVolume = source.volume * Mathf.Clamp01(config.lunarVoiceVolume);
+            preDuckSeconds = Mathf.Max(0f, config.voicePreDuckSeconds);
         }
 
         // Queues the line; it plays once nothing else of hers is audible. Finished runs when it ends
@@ -83,11 +109,12 @@ namespace FoodIsekaiZ.Audio
             TryStartNext();
         }
 
-        // Speaks the line right away only when she is silent and nothing is queued.
-        public bool TrySayNow(LunarVoiceLine line)
+        // Speaks the line right away only when she is silent and nothing is queued. Finished runs when
+        // the line ends, only if it was started.
+        public bool TrySayNow(LunarVoiceLine line, Action finished = null)
         {
             if (!isActiveAndEnabled || IsBusy) return false;
-            Play(new Request(line, null));
+            Play(new Request(line, finished));
             return true;
         }
 
@@ -100,7 +127,8 @@ namespace FoodIsekaiZ.Audio
 
         private void Update()
         {
-            if (speaking && !source.isPlaying) EndLine();
+            // A line still in its pre-dip has not started playing, so it is not over yet.
+            if (speaking && Time.unscaledTime > lineStartsAt + 0.1f && !source.isPlaying) EndLine();
             TryStartNext();
         }
 
@@ -123,10 +151,13 @@ namespace FoodIsekaiZ.Audio
 
             currentFinished = request.Finished;
             speaking = true;
+            // The music starts dipping now; her line follows once it is down.
             FoodIsekaiZBgmPlayer.SetVoiceSpeaking(true);
             source.clip = clip;
-            source.volume = authoredVolume * FortalArenaSettings.Sfx;
-            source.Play();
+            // Turning down only the launcher's effects level must not make her too quiet to hear.
+            source.volume = authoredVolume * Mathf.Max(FortalArenaSettings.Sfx, FortalArenaSettings.Music);
+            source.PlayDelayed(preDuckSeconds);
+            lineStartsAt = Time.unscaledTime + preDuckSeconds;
             // Also reaches Player.log at the venue, to check which lines were heard.
             Debug.Log($"[LunarVoice] {request.Line} ({clip.name})", this);
         }

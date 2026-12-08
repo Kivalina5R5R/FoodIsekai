@@ -4,9 +4,12 @@ using UnityEngine;
 
 namespace FoodIsekaiZ.Display
 {
-    // Routes the installation outputs: Display 1 (the main window) is the LED floor and Display 2 is
-    // the wall. The touch kiosk is retired: its camera and canvases stay wired for their settings but
-    // are switched off and never drawn, and no window opens on its monitor.
+    // Routes the installation outputs: the LED floor and the wall. In the Editor, and in a build with
+    // no startup monitor, Display 1 (the main window) is the floor and Display 2 the wall. In a build
+    // with a 1920x1080 startup monitor connected, the main window moves there instead: it is the window
+    // that flashes white while the game loads, so the flash lands on that screen, which then stays
+    // black, and the floor and the wall open as their own outputs. The touch kiosk is retired: its
+    // camera and canvases stay wired for their settings but are switched off and never drawn.
     [DefaultExecutionOrder(-200)]
     public sealed class DisplayManager : MonoBehaviour
     {
@@ -36,6 +39,11 @@ namespace FoodIsekaiZ.Display
         [SerializeField] private string floorMonitorName = "";
         [SerializeField] private Vector2Int sideDisplayResolution = new Vector2Int(8192, 2160);
         [SerializeField] private Vector2Int floorDisplayResolution = new Vector2Int(2944, 1408);
+        // The monitor that takes the main window (and its white loading flash) in a build. Matched by
+        // shape; with no such monitor connected, the floor stays the main window as before.
+        [SerializeField] private bool useStartupMonitor = true;
+        [SerializeField] private Vector2Int startupDisplayResolution = new Vector2Int(1920, 1080);
+        [SerializeField] private Color startupDisplayBackground = Color.black;
         [SerializeField, Min(30)] private int refreshRate = 60;
         [SerializeField] private Color sideDisplayBackground = new Color(0.025f, 0.035f, 0.055f, 1f);
 
@@ -76,11 +84,23 @@ namespace FoodIsekaiZ.Display
         private int floorOutputWidth;
         private int floorOutputHeight;
         private int wallDisplayIndex = DisplayOutput.WallDisplayIndex;
+        private int floorDisplayIndex = DisplayOutput.FloorDisplayIndex;
+        // Clears the startup monitor to its background once the floor has moved off the main window.
+        private Camera startupCamera;
+        // Where the admin menu draws: Display 3 in the Editor, the startup monitor (the main window) in a
+        // build that has one, and otherwise a display that is never opened, so it stays hidden.
+        private int adminDisplayIndex = DisplayOutput.RetiredKioskDisplayIndex;
+
+        public int AdminDisplayIndex => adminDisplayIndex;
+        // A monitor shape counts as the startup monitor only this close to its aspect ratio.
+        private const float StartupAspectTolerance = 0.05f;
 
         private void Awake()
         {
             RetireKiosk();
             ConfigureOutputs();
+            // The Editor previews the startup screen and its admin menu on Display 3.
+            if (Application.isEditor) CreateStartupCamera(DisplayOutput.RetiredKioskDisplayIndex);
 
             if (placeOutputsOnMatchingMonitors && !Application.isEditor)
             {
@@ -121,13 +141,17 @@ namespace FoodIsekaiZ.Display
                     $"workArea={layout[i].workArea}", this);
             }
 
-            // Unity reopens on the monitor it last used (or the Windows main display, which may be the
-            // old kiosk), so bring the main window to the floor every launch.
+            // Unity reopens on the monitor it last used (or the Windows main display), so bring the main
+            // window to the startup monitor, or to the floor when there is none, every launch.
             int floorMonitor = FindFloorMonitor(layout);
-            if (floorMonitor >= 0 && !layout[floorMonitor].Equals(Screen.mainWindowDisplayInfo))
+            int startupMonitor = useStartupMonitor ? FindStartupMonitor(layout, floorMonitor) : -1;
+            bool floorIsMain = startupMonitor < 0;
+            int mainMonitor = floorIsMain ? floorMonitor : startupMonitor;
+            if (mainMonitor >= 0 && !layout[mainMonitor].Equals(Screen.mainWindowDisplayInfo))
             {
-                DisplayInfo target = layout[floorMonitor];
-                Debug.Log($"[DisplayManager] Moving main window to floor monitor {floorMonitor} \"{target.name}\"", this);
+                DisplayInfo target = layout[mainMonitor];
+                string role = floorIsMain ? "floor" : "startup";
+                Debug.Log($"[DisplayManager] Moving main window to {role} monitor {mainMonitor} \"{target.name}\"", this);
 
                 // Moving a fullscreen window is unreliable, so move it as a window and go fullscreen afterwards.
                 if (Screen.fullScreenMode != FullScreenMode.Windowed)
@@ -139,11 +163,18 @@ namespace FoodIsekaiZ.Display
                 yield return null;
             }
 
-            ApplyFloorResolution();
+            if (floorIsMain) ApplyFloorResolution();
+            else ApplyStartupResolution();
             yield return null;
-            Debug.Log($"[DisplayManager] Floor (main window) is on \"{Screen.mainWindowDisplayInfo.name}\"", this);
+            Debug.Log($"[DisplayManager] Main window ({(floorIsMain ? "floor" : "startup")}) is on " +
+                $"\"{Screen.mainWindowDisplayInfo.name}\"", this);
 
-            FindWallOutput();
+            FindOutputs(floorIsMain);
+            if (!floorIsMain)
+            {
+                CreateStartupCamera(DisplayOutput.FloorDisplayIndex);
+                adminDisplayIndex = DisplayOutput.FloorDisplayIndex;
+            }
             ConfigureOutputs();
 
             if (activateSecondDisplayOnAwake)
@@ -159,6 +190,47 @@ namespace FoodIsekaiZ.Display
             if (!applyPaperArenaResolutionsInStandalone || Application.isEditor) return;
             Screen.SetResolution(floorDisplayResolution.x, floorDisplayResolution.y,
                 FullScreenMode.FullScreenWindow, TargetRefreshRate);
+        }
+
+        private void ApplyStartupResolution()
+        {
+            if (!applyPaperArenaResolutionsInStandalone || Application.isEditor) return;
+            Screen.SetResolution(startupDisplayResolution.x, startupDisplayResolution.y,
+                FullScreenMode.FullScreenWindow, TargetRefreshRate);
+        }
+
+        // Only an existing monitor shaped like the startup resolution counts, never the floor's.
+        private int FindStartupMonitor(List<DisplayInfo> layout, int floorMonitor)
+        {
+            if (startupDisplayResolution.x <= 0 || startupDisplayResolution.y <= 0) return -1;
+            float wanted = (float)startupDisplayResolution.x / startupDisplayResolution.y;
+            int best = -1;
+            float bestScore = float.MaxValue;
+            for (int i = 0; i < layout.Count; i++)
+            {
+                if (i == floorMonitor || layout[i].width <= 0 || layout[i].height <= 0) continue;
+                if (Mathf.Abs((float)layout[i].width / layout[i].height - wanted) > StartupAspectTolerance) continue;
+                float score = MatchScore(layout[i].width, layout[i].height, startupDisplayResolution);
+                if (score >= bestScore) continue;
+                bestScore = score;
+                best = i;
+            }
+            return best;
+        }
+
+        // The startup screen shows only its background and the admin menu; nothing in the scene is
+        // drawn there. In a build it is the main window, Unity display 0.
+        private void CreateStartupCamera(int displayIndex)
+        {
+            if (startupCamera != null) return;
+            var cameraObject = new GameObject("Startup Display Camera");
+            cameraObject.transform.SetParent(transform, false);
+            startupCamera = cameraObject.AddComponent<Camera>();
+            startupCamera.cullingMask = 0;
+            startupCamera.clearFlags = CameraClearFlags.SolidColor;
+            startupCamera.backgroundColor = startupDisplayBackground;
+            startupCamera.depth = -100f;
+            startupCamera.targetDisplay = displayIndex;
         }
 
         private RefreshRate TargetRefreshRate => new RefreshRate
@@ -207,9 +279,10 @@ namespace FoodIsekaiZ.Display
             return best;
         }
 
-        // Display.displays[0] is the main window (floor). The wall takes the other output closest to
-        // its shape, so a still-connected kiosk monitor is passed over.
-        private void FindWallOutput()
+        // Display.displays[0] is the main window. When it is the floor, the wall takes the other output
+        // closest to its shape; when it is the startup monitor, the floor takes the output shaped most
+        // like it and the wall the closest of the rest.
+        private void FindOutputs(bool floorIsMain)
         {
             var displays = UnityEngine.Display.displays;
             for (int i = 0; i < displays.Length; i++)
@@ -217,16 +290,24 @@ namespace FoodIsekaiZ.Display
                 Debug.Log($"[DisplayManager] Unity display {i}: {displays[i].systemWidth}x{displays[i].systemHeight}", this);
             }
 
-            wallDisplayIndex = FindOutput(sideDisplayResolution);
+            floorDisplayIndex = DisplayOutput.FloorDisplayIndex;
+            if (!floorIsMain)
+            {
+                int floor = FindOutput(floorDisplayResolution, -1);
+                if (floor >= 1) floorDisplayIndex = floor;
+                else Debug.LogWarning("[DisplayManager] No output for the floor; it stays on the main window", this);
+            }
+            wallDisplayIndex = FindOutput(sideDisplayResolution, floorDisplayIndex);
         }
 
-        private static int FindOutput(Vector2Int resolution)
+        private static int FindOutput(Vector2Int resolution, int taken)
         {
             var displays = UnityEngine.Display.displays;
             int best = -1;
             float bestScore = float.MaxValue;
             for (int i = 1; i < displays.Length; i++)
             {
+                if (i == taken) continue;
                 float score = MatchScore(displays[i].systemWidth, displays[i].systemHeight, resolution);
                 if (score < bestScore)
                 {
@@ -250,7 +331,8 @@ namespace FoodIsekaiZ.Display
         private void LateUpdate()
         {
             if (Application.isEditor || !applyPaperArenaResolutionsInStandalone || floorCamera == null) return;
-            UnityEngine.Display floor = UnityEngine.Display.displays[DisplayOutput.FloorDisplayIndex];
+            if (floorDisplayIndex >= UnityEngine.Display.displays.Length) return;
+            UnityEngine.Display floor = UnityEngine.Display.displays[floorDisplayIndex];
             int width = floor.renderingWidth;
             int height = floor.renderingHeight;
             if (width <= 0 || height <= 0 || floorDisplayResolution.x <= 0 || floorDisplayResolution.y <= 0) return;
@@ -275,17 +357,16 @@ namespace FoodIsekaiZ.Display
             floorCamera.aspect = referenceAspect;
             Debug.Log($"[DisplayManager] Floor requested={floorDisplayResolution.x}x{floorDisplayResolution.y}, " +
                 $"rendering={width}x{height}, monitor={floor.systemWidth}x{floor.systemHeight}, " +
-                $"display={DisplayOutput.FloorDisplayIndex}, displays={UnityEngine.Display.displays.Length}, viewport={viewport}", this);
+                $"display={floorDisplayIndex}, displays={UnityEngine.Display.displays.Length}, viewport={viewport}", this);
         }
 
         [ContextMenu("Configure Camera And Canvas Outputs")]
         public void ConfigureOutputs()
         {
-            // The floor is always the main window; a build may move the wall to whichever Unity
-            // display matches its monitor.
+            // A build may move the floor and the wall to whichever Unity displays match their monitors.
             if (floorCamera != null)
             {
-                floorCamera.targetDisplay = DisplayOutput.FloorDisplayIndex;
+                floorCamera.targetDisplay = floorDisplayIndex;
             }
 
             if (sideCamera != null)
@@ -305,7 +386,7 @@ namespace FoodIsekaiZ.Display
             // The kiosk's canvases are switched off, so no camera layer is hidden for them: they share
             // the UI layer with the wall's intro video and the floor's canvases.
             SetCanvasDisplay(kioskCanvases, DisplayOutput.RetiredKioskDisplayIndex);
-            SetCanvasDisplay(floorCanvases, DisplayOutput.FloorDisplayIndex);
+            SetCanvasDisplay(floorCanvases, floorDisplayIndex);
             SetCanvasDisplay(sideCanvases, WallIndex);
         }
 
@@ -320,6 +401,10 @@ namespace FoodIsekaiZ.Display
                 return;
             }
 
+            if (floorDisplayIndex != DisplayOutput.FloorDisplayIndex)
+            {
+                ActivateOutput(floorDisplayIndex, floorDisplayResolution, "Floor");
+            }
             ActivateOutput(wallDisplayIndex, sideDisplayResolution, "Wall");
         }
 

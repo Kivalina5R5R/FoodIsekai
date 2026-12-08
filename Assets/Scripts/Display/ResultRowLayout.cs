@@ -44,6 +44,9 @@ namespace FoodIsekaiZ.Display
         // Scaling with the width keeps them apart on narrow rows the same way they sit on the wide row.
         [SerializeField, Range(0f, 1f)] private float nameOffset = 0.47f;
         [SerializeField, Range(0f, 1f)] private float scoreOffset = 0.56f;
+        // How wide the name's box is, as a share of the row's half width. A longer name shrinks to fit inside
+        // it (the label's auto size) instead of running past the row's pointed end or into the score.
+        [SerializeField, Range(0f, 2f)] private float nameWidth = 0.82f;
 
         [Header("MVP Badge")]
         // The badge grows with the rows but never past this scale.
@@ -103,7 +106,13 @@ namespace FoodIsekaiZ.Display
             row.sizeDelta = new Vector2(width, row.sizeDelta.y);
             float half = width * 0.5f;
             if (index < rowNames.Length && rowNames[index] != null)
-                rowNames[index].anchoredPosition = new Vector2(-half * nameOffset, rowNames[index].anchoredPosition.y);
+            {
+                RectTransform name = rowNames[index];
+                name.anchoredPosition = new Vector2(-half * nameOffset, name.anchoredPosition.y);
+                // The label is drawn at its own scale, so its box is set in the label's units.
+                float nameScale = Mathf.Max(0.0001f, Mathf.Abs(name.localScale.x));
+                name.sizeDelta = new Vector2(half * nameWidth / nameScale, name.sizeDelta.y);
+            }
             if (index < rowScores.Length && rowScores[index] != null)
                 rowScores[index].anchoredPosition = new Vector2(half * scoreOffset, rowScores[index].anchoredPosition.y);
         }

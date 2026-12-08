@@ -35,6 +35,9 @@ namespace FoodIsekaiZ.Display
         // A breath between one line closing and the next one starting, so lines said one after
         // another do not run into each other.
         [SerializeField, Min(0f)] private float pauseBetweenLinesSeconds = 0.7f;
+        // From GameFlowConfig.json: how long the music dips before a bubble's line starts.
+        private float preDuckSeconds;
+        private float voiceStartsAt = float.NegativeInfinity;
         private int footstepIndex;
         private Coroutine entrance;
         private Vector2 groundedPosition;
@@ -61,8 +64,10 @@ namespace FoodIsekaiZ.Display
 
         public bool HasExited { get; private set; }
         public bool HasOpenedDialogue { get; private set; }
-        public bool HasFinishedSpeaking => HasOpenedDialogue &&
-            (dialogueVoice == null || !dialogueVoice.isPlaying);
+        public bool HasFinishedSpeaking => HasOpenedDialogue && !IsVoiceAudible;
+        // True while the bubble's line plays, or waits out its pre-dip before playing.
+        private bool IsVoiceAudible => dialogueVoice != null &&
+            (dialogueVoice.isPlaying || Time.unscaledTime < voiceStartsAt + 0.1f);
         // Playback position of the current voice line, or -1 while no line is playing.
         public float VoiceSeconds => dialogueVoice != null && dialogueVoice.isPlaying ? dialogueVoice.time : -1f;
 
@@ -80,6 +85,7 @@ namespace FoodIsekaiZ.Display
             var config = FoodIsekaiZ.Configuration.GameFlowConfig.Load();
             footstepVolume = Mathf.Clamp01(config.lunarFootstepVolume);
             float voiceVolume = Mathf.Clamp01(config.lunarVoiceVolume);
+            preDuckSeconds = Mathf.Max(0f, config.voicePreDuckSeconds);
             foreach (GameObject line in new[] { introDialogue, perkDialogue })
             {
                 AudioSource voice = line != null ? line.GetComponent<AudioSource>() : null;
@@ -95,7 +101,7 @@ namespace FoodIsekaiZ.Display
         // Dips the music while this guide's voice line is audible.
         private void Update()
         {
-            bool speaking = dialogueVoice != null && dialogueVoice.isPlaying;
+            bool speaking = IsVoiceAudible;
             if (speaking == duckingMusic) return;
             duckingMusic = speaking;
             FoodIsekaiZBgmPlayer.SetVoiceSpeaking(speaking);
@@ -375,7 +381,14 @@ namespace FoodIsekaiZ.Display
 
         private void FadeOutVoice()
         {
-            if (dialogueVoice == null || !dialogueVoice.isPlaying || voiceFade != null) return;
+            if (dialogueVoice == null || voiceFade != null) return;
+            // A line cut off during its pre-dip has not started; cancel it so it never starts late.
+            if (Time.unscaledTime < voiceStartsAt)
+            {
+                StopVoiceNow();
+                return;
+            }
+            if (!dialogueVoice.isPlaying) return;
             AuthoredVolume(dialogueVoice);
             voiceFade = StartCoroutine(FadeVoice(dialogueVoice));
         }
@@ -395,6 +408,7 @@ namespace FoodIsekaiZ.Display
                 voice.Stop();
                 voice.volume = AuthoredVolume(voice);
             }
+            voiceStartsAt = float.NegativeInfinity;
             voiceFade = null;
         }
 
@@ -417,6 +431,7 @@ namespace FoodIsekaiZ.Display
                 if (dialogueVoice != null) dialogueVoice.volume = AuthoredVolume(dialogueVoice);
             }
             if (dialogueVoice != null) dialogueVoice.Stop();
+            voiceStartsAt = float.NegativeInfinity;
         }
 
         // Waits briefly for the standing clip's first frame so the arrival fades straight into video.
@@ -460,8 +475,18 @@ namespace FoodIsekaiZ.Display
                 dialogueVoice = dialogue.GetComponent<AudioSource>();
                 if (dialogueVoice != null && dialogueVoice.clip != null)
                 {
-                    dialogueVoice.volume = AuthoredVolume(dialogueVoice) * FortalArenaSettings.Sfx;
-                    dialogueVoice.Play();
+                    // The music starts dipping now and her line follows once it is down, so the first
+                    // word is not masked. Turning down only the launcher's effects level must not make
+                    // her too quiet to hear.
+                    if (!duckingMusic)
+                    {
+                        duckingMusic = true;
+                        FoodIsekaiZBgmPlayer.SetVoiceSpeaking(true);
+                    }
+                    float level = Mathf.Max(FortalArenaSettings.Sfx, FortalArenaSettings.Music);
+                    dialogueVoice.volume = AuthoredVolume(dialogueVoice) * level;
+                    dialogueVoice.PlayDelayed(preDuckSeconds);
+                    voiceStartsAt = Time.unscaledTime + preDuckSeconds;
                     Debug.Log($"[LunarVoice] Bubble ({dialogueVoice.clip.name})", this);
                 }
             }
