@@ -381,17 +381,28 @@ namespace FoodIsekaiZ.Display
             else panel.SetActive(visible);
         }
 
-        // The customer's name, or "Player N" when the launcher has none or the label's font cannot draw
-        // every letter of it (an emoji would otherwise show as empty boxes).
-        private static string ResultName(TMP_Text label, int playerId)
+        // The customer's name, or "Player N" when the launcher has none or the name holds an emoji or
+        // other symbol that would show as empty boxes. Thai and Latin letters always pass: the label's
+        // font draws Thai through its fallback font, which a font-asset lookup did not always report.
+        private static string ResultName(int playerId)
         {
             string fallback = $"Player {playerId}";
             string name = CustomerNames.ForPlayer(playerId, fallback, 12);
-            TMP_FontAsset font = label.font;
             // A name that was only emoji comes from the launcher kit as "PlayerN"; it reads "Player N" here too.
             if (name == $"Player{playerId}") return fallback;
-            if (font == null || name == fallback) return name;
-            return font.HasCharacters(name, out uint[] _, true, true) ? name : fallback;
+            return HasSymbol(name) ? fallback : name;
+        }
+
+        // True for emoji (surrogate pairs) and pictographic symbols; letters, Thai marks, digits and
+        // ordinary punctuation such as the shortening "…" are fine.
+        private static bool HasSymbol(string text)
+        {
+            foreach (char letter in text)
+            {
+                if (char.IsSurrogate(letter)) return true;
+                if (char.GetUnicodeCategory(letter) == System.Globalization.UnicodeCategory.OtherSymbol) return true;
+            }
+            return false;
         }
 
         private void RefreshResults()
@@ -422,7 +433,7 @@ namespace FoodIsekaiZ.Display
                 if (!hasPlayer) continue;
                 if (resultNames[i] != null)
                 {
-                    resultNames[i].text = ResultName(resultNames[i], rankedPlayerIds[i]);
+                    resultNames[i].text = ResultName(rankedPlayerIds[i]);
                     shownNames += resultNames[i].text + "|";
                 }
                 if (!animateScores && resultScores[i] != null) resultScores[i].text = score.ToString();

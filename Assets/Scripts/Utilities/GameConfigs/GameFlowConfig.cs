@@ -21,7 +21,7 @@ namespace FoodIsekaiZ.Configuration
         }
 
         // 0 keeps the result screen open; 1 allows automatic restart after resultRestartSeconds.
-        [SerializeField] private int resultRestartEnabled = 1;
+        [SerializeField] private int resultRestartEnabled = 0;
         public bool IsResultRestartEnabled => resultRestartEnabled == 1;
 
         // Seconds the result screen stays up before the game restarts for the next group.
@@ -40,16 +40,16 @@ namespace FoodIsekaiZ.Configuration
         // Music under Lunar's voice: the level it dips to (0 to 1), how fast it dips and comes back,
         // how long it dips before her line starts so the first word is clear, and the low-pass cutoff
         // in Hz that takes the music's highs away while she talks (0 turns the filter off).
-        public float voiceDuckLevel = 0.4f;
+        public float voiceDuckLevel = 0.7f;
         public float voiceDuckDownSeconds = 1.2f;
         public float voiceDuckUpSeconds = 1.5f;
         // How long the music stays down after her last line, so close lines share one dip.
         public float voiceDuckHoldSeconds = 2f;
         public float voicePreDuckSeconds = 0.6f;
-        public float voiceMusicLowPassHz = 5000f;
+        public float voiceMusicLowPassHz = 9000f;
         // While Lunar talks, sound effects ease down by this many dB on the music's dip curve and ease
         // back after it (0 leaves them as they are).
-        public float voiceSfxDuckDb = -6f;
+        public float voiceSfxDuckDb = -2f;
 
         // Lunar's hints during the meals (H-01 to H-07). hintGapSeconds is the quiet time after one hint
         // ends before any other may start; hintWaitSeconds is how long a hint that comes while she is

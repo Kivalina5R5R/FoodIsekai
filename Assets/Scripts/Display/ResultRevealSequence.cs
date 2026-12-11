@@ -236,10 +236,21 @@ namespace FoodIsekaiZ.Display
             return 1f - inverse * inverse * inverse;
         }
 
+        // Text sub-meshes are fetched fresh each time: TextMeshPro adds one when a name needs a
+        // fallback font (Thai), often after the row graphics were captured, and it would otherwise
+        // stay at the transparent alpha it was created with.
+        private static readonly List<TMP_SubMeshUI> SubMeshes = new List<TMP_SubMeshUI>();
+
         private static void SetAlpha(Graphic[] graphics, float alpha)
         {
             foreach (Graphic graphic in graphics)
-                if (graphic != null) graphic.canvasRenderer.SetAlpha(alpha);
+            {
+                if (graphic == null || graphic is TMP_SubMeshUI) continue;
+                graphic.canvasRenderer.SetAlpha(alpha);
+                if (!(graphic is TMP_Text)) continue;
+                graphic.GetComponentsInChildren(true, SubMeshes);
+                foreach (TMP_SubMeshUI subMesh in SubMeshes) subMesh.canvasRenderer.SetAlpha(alpha);
+            }
         }
     }
 }

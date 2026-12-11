@@ -38,7 +38,7 @@ namespace FoodIsekaiZ.Audio
         [Header("Voice Ducking")]
         // Music dips under Lunar's voice lines so speech stays clear: it eases down before she speaks and
         // comes back slowly. GameFlowConfig.json replaces these values.
-        [SerializeField, Range(0f, 1f)] private float voiceDuckLevel = 0.4f;
+        [SerializeField, Range(0f, 1f)] private float voiceDuckLevel = 0.7f;
         [SerializeField, Min(0.01f)] private float voiceDuckDownSeconds = 1.2f;
         [SerializeField, Min(0.01f)] private float voiceDuckUpSeconds = 1.5f;
         // The music stays down this long after her last line ends, so lines close together share one
@@ -46,7 +46,7 @@ namespace FoodIsekaiZ.Audio
         [SerializeField, Min(0f)] private float voiceDuckHoldSeconds = 2f;
         // While she talks, a low-pass filter on the music moves down to this cutoff in Hz, following
         // the dip, so her voice is not masked by the music's highs. 0 turns the filter off.
-        [SerializeField, Min(0f)] private float voiceMusicLowPassHz = 5000f;
+        [SerializeField, Min(0f)] private float voiceMusicLowPassHz = 9000f;
 
         [Header("Scene Transitions")]
         // Music fades down while the menu page covers a scene change and fades back as it lifts.
